@@ -11,10 +11,24 @@ import { Textarea } from '../../components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../../components/ui/dialog'
 import { EmptyState, Loading, PageHeader } from '../../components/PageHeader'
+import { ImageUploadField } from '../../components/admin/ImageUploadField'
 import { formatDate } from '../../lib/format'
 import { ApiError } from '../../lib/api'
 import { useAdminResources, useCreateResource, useDeleteResource, useUpdateResource } from '../../services/admin'
 import { adminKeys } from '../../services/admin'
+
+const EMPTY_DRAFT = {
+  title: '',
+  slug: '',
+  summary: '',
+  body: '',
+  category: '',
+  language: 'English',
+  readingTimeMin: 5,
+  author: '',
+  featuredImage: '',
+  published: false,
+}
 
 export default function AdminResources() {
   const queryClient = useQueryClient()
@@ -24,9 +38,10 @@ export default function AdminResources() {
   const updateMutation = useUpdateResource()
   const deleteMutation = useDeleteResource()
 
-  const [draft, setDraft] = useState({ title: '', slug: '', summary: '', body: '', category: '', language: 'English', readingTimeMin: 5, author: '', published: false })
+  const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [editing, setEditing] = useState<string | false>(false)
   const [busy, setBusy] = useState(false)
+  const [dialogOpen, setDialogOpen] = useState(false)
 
   const rows = data?.data.resources ?? []
 
@@ -42,8 +57,9 @@ export default function AdminResources() {
         await createMutation.mutateAsync({ ...draft, slug })
         toast.success('Resource created.')
       }
-      setDraft({ title: '', slug: '', summary: '', body: '', category: '', language: 'English', readingTimeMin: 5, author: '', published: false })
+      setDraft(EMPTY_DRAFT)
       setEditing(false)
+      setDialogOpen(false)
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'Could not save resource.')
     } finally {
@@ -72,7 +88,19 @@ export default function AdminResources() {
 
   function startEdit(r: (typeof rows)[number]) {
     setEditing(r.id)
-    setDraft({ title: r.title, slug: r.slug, summary: r.summary ?? '', body: r.body ?? '', category: r.category ?? '', language: r.language ?? 'English', readingTimeMin: r.readingTimeMin ?? 5, author: r.author ?? '', published: Boolean(r.published) })
+    setDraft({
+      title: r.title,
+      slug: r.slug,
+      summary: r.summary ?? '',
+      body: r.body ?? '',
+      category: r.category ?? '',
+      language: r.language ?? 'English',
+      readingTimeMin: r.readingTimeMin ?? 5,
+      author: r.author ?? '',
+      featuredImage: r.featuredImage ?? '',
+      published: Boolean(r.published),
+    })
+    setDialogOpen(true)
   }
 
   return (
@@ -81,9 +109,14 @@ export default function AdminResources() {
         title="Resources"
         description="Publish and manage articles, guides and self-care tools."
         actions={
-          <Dialog>
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="inline-flex items-center gap-1.5"><FilePlus2 className="h-4 w-4" /> New resource</Button>
+              <Button
+                className="inline-flex items-center gap-1.5"
+                onClick={() => { setEditing(false); setDraft(EMPTY_DRAFT) }}
+              >
+                <FilePlus2 className="h-4 w-4" /> New resource
+              </Button>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader>
@@ -107,6 +140,12 @@ export default function AdminResources() {
                   <Label htmlFor="rs-body">Body</Label>
                   <Textarea id="rs-body" value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} rows={5} />
                 </div>
+                <ImageUploadField
+                  id="rs-featured-image"
+                  label="Cover image"
+                  value={draft.featuredImage}
+                  onChange={(featuredImage) => setDraft({ ...draft, featuredImage })}
+                />
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
                     <Label>Category</Label>
@@ -134,7 +173,7 @@ export default function AdminResources() {
                 </label>
               </div>
               <DialogFooter>
-                <DialogTrigger asChild><Button variant="outline" onClick={() => { setEditing(false) }}>Cancel</Button></DialogTrigger>
+                <Button type="button" variant="outline" onClick={() => { setEditing(false); setDialogOpen(false) }}>Cancel</Button>
                 <Button onClick={save} disabled={busy || !draft.title.trim()}>{busy ? 'Saving…' : 'Save'}</Button>
               </DialogFooter>
             </DialogContent>

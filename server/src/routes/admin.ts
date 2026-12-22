@@ -8,6 +8,7 @@ import User from '../models/User'
 import Professional from '../models/Professional'
 import Appointment from '../models/Appointment'
 import Resource from '../models/Resource'
+import TeamMember from '../models/TeamMember'
 import SafeguardingCase from '../models/SafeguardingCase'
 import AuditLog from '../models/AuditLog'
 import Notification from '../models/Notification'
@@ -267,8 +268,91 @@ const resourceSchema = z.object({
   reviewer: z.string().optional(),
   reviewStatus: z.string().optional(),
   published: z.boolean().optional(),
+  featuredImage: z.string().trim().max(500).refine(
+    (value) => !value || /^https:\/\/\S+$/i.test(value) || (value.startsWith('/images/') && !value.includes('..')),
+    'Use a secure HTTPS image URL or an image under /images/.',
+  ).optional(),
   tags: z.array(z.string()).optional(),
 })
+
+const teamMemberFieldsSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  title: z.string().trim().min(2).max(100),
+  bio: z.string().trim().max(600),
+  imageUrl: z.string().trim().max(500).refine((value) => {
+    if (!value) return true
+    if (value.startsWith('/images/')) return !value.includes('..')
+    return value.startsWith('https://') && z.string().url().safeParse(value).success
+  }, 'Photo must be an HTTPS URL or a public /images path.'),
+  order: z.number().int().min(0).max(1000),
+  published: z.boolean(),
+})
+
+const teamMemberSchema = teamMemberFieldsSchema.extend({
+  bio: teamMemberFieldsSchema.shape.bio.default(''),
+  imageUrl: teamMemberFieldsSchema.shape.imageUrl.default(''),
+  order: teamMemberFieldsSchema.shape.order.default(0),
+  published: teamMemberFieldsSchema.shape.published.default(false),
+})
+
+function serializeTeamMember(member: { _id: mongoose.Types.ObjectId; name: string; title: string; bio: string; imageUrl: string; order: number; published: boolean; createdAt: Date; updatedAt: Date }) {
+  return {
+    id: String(member._id),
+    name: member.name,
+    title: member.title,
+    bio: member.bio,
+    imageUrl: member.imageUrl,
+    order: member.order,
+    published: member.published,
+    createdAt: member.createdAt,
+    updatedAt: member.updatedAt,
+  }
+}
+
+router.get(
+  '/team',
+  requireAdminOnly,
+  asyncHandler(async (_req: AReq, res) => {
+    const members = await TeamMember.find().sort({ order: 1, name: 1 }).lean()
+    res.json(ok({ members: members.map(serializeTeamMember) }))
+  }),
+)
+
+router.post(
+  '/team',
+  requireAdminOnly,
+  asyncHandler(async (req: AReq, res) => {
+    const body = teamMemberSchema.parse(req.body)
+    const member = await TeamMember.create(body)
+    await AuditLog.create({ actor: String(req.userId), action: 'admin.team-member.create', resource: 'TeamMember', resourceId: String(member._id) })
+    res.status(201).json(ok({ member: serializeTeamMember(member) }, 'Team member created.'))
+  }),
+)
+
+router.patch(
+  '/team/:id',
+  requireAdminOnly,
+  asyncHandler(async (req: AReq, res) => {
+    const body = teamMemberFieldsSchema.partial().parse(req.body)
+    const member = await TeamMember.findById(req.params.id)
+    if (!member) throw ApiError.notFound('Team member not found.')
+    Object.assign(member, body)
+    await member.save()
+    await AuditLog.create({ actor: String(req.userId), action: 'admin.team-member.update', resource: 'TeamMember', resourceId: req.params.id })
+    res.json(ok({ member: serializeTeamMember(member) }, 'Team member updated.'))
+  }),
+)
+
+router.delete(
+  '/team/:id',
+  requireAdminOnly,
+  asyncHandler(async (req: AReq, res) => {
+    const member = await TeamMember.findByIdAndDelete(req.params.id)
+    if (!member) throw ApiError.notFound('Team member not found.')
+    await AuditLog.create({ actor: String(req.userId), action: 'admin.team-member.delete', resource: 'TeamMember', resourceId: req.params.id })
+    res.json(ok({ id: req.params.id }, 'Team member deleted.'))
+  }),
+)
 
 router.get(
   '/resources',

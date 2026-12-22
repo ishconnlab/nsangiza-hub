@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Slot } from '@radix-ui/react-slot'
+import { Slottable, Slot } from '@radix-ui/react-slot'
 import { Loader2 } from 'lucide-react'
 
 import { cn } from '../../lib/utils'
@@ -49,7 +49,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-        {children}
+        {asChild ? <Slottable>{children}</Slottable> : children}
       </Comp>
     )
   },

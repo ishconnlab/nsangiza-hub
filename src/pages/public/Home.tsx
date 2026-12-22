@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -9,6 +8,7 @@ import {
   Check,
   ChevronRight,
   LockKeyhole,
+  Play,
   ShieldCheck,
   Sparkles,
   UsersRound,
@@ -16,48 +16,14 @@ import {
 } from 'lucide-react'
 import { ProviderCard } from '../../components/ProviderCard'
 import { ResourceCard } from '../../components/ResourceCard'
+import { TeamMemberCard } from '../../components/TeamMemberCard'
+import { ScrollReveal } from '../../components/ScrollReveal'
 import { Button } from '../../components/ui/button'
 import { Card, CardContent } from '../../components/ui/card'
 import { Skeleton } from '../../components/ui/skeleton'
 import { useProfessionals } from '../../services/professionals'
 import { useFeaturedResources } from '../../services/resources'
-
-function Reveal({
-  children,
-  className,
-  delay = 0,
-}: {
-  children: ReactNode
-  className?: string
-  delay?: number
-}) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    const element = ref.current
-    if (!element) return
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setVisible(true)
-        observer.disconnect()
-      }
-    }, { threshold: 0.15 })
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [])
-
-  return (
-    <div
-      ref={ref}
-      className={`transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none ${visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'} ${className ?? ''}`}
-      data-revealed={visible}
-      style={{ transitionDelay: `${delay}s` }}
-    >
-      {children}
-    </div>
-  )
-}
+import { useTeamMembers } from '../../services/team'
 
 const principles = [
   {
@@ -95,6 +61,7 @@ function SectionHeading({ eyebrow, title, body }: { eyebrow: string; title: stri
 
 export default function Home() {
   const { data: featured, isLoading: loadingResources } = useFeaturedResources()
+  const { data: teamData, isLoading: loadingTeam, isError: teamError } = useTeamMembers()
   const {
     data: mentalHealthProfessionals,
     isLoading: loadingMentalHealth,
@@ -108,13 +75,14 @@ export default function Home() {
   const resources = featured?.data.resources ?? []
   const mentalHealthProviders = mentalHealthProfessionals?.data ?? []
   const businessAdvisors = businessProfessionals?.data ?? []
+  const teamMembers = teamData?.data.members ?? []
 
   return (
     <div className="landing-page overflow-x-clip">
       <section id="home" className="relative isolate scroll-mt-20 overflow-hidden bg-[#edf7ed]">
         <div className="pointer-events-none absolute -left-28 top-10 h-72 w-72 rounded-full border-[36px] border-white/50" />
         <div className="container-hub relative grid min-h-[590px] items-center gap-10 py-12 sm:py-16 lg:grid-cols-[0.92fr_1.08fr] lg:gap-4 lg:py-20">
-          <Reveal className="relative z-10 max-w-2xl">
+          <ScrollReveal className="relative z-10 max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-hub-primary/15 bg-white/75 px-4 py-2 text-xs font-bold text-hub-primary shadow-sm">
               <Sparkles className="h-4 w-4" />
               Support and guidance, made for Rwanda
@@ -130,23 +98,29 @@ export default function Home() {
               Choose a professional and take the next step at your own pace.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to="/psychological-support">
-                <Button size="lg" className="w-full gap-2 rounded-full px-6 shadow-lg shadow-hub-primary/15 sm:w-auto">
+              <Button asChild size="lg" className="w-full gap-2 rounded-full px-6 shadow-lg shadow-hub-primary/15 sm:w-auto">
+                <Link to="/psychological-support">
                   Find support <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <Link to="/business-counselling">
-                <Button size="lg" variant="outline" className="w-full gap-2 rounded-full border-hub-primary/30 bg-white/80 px-6 sm:w-auto">
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="w-full gap-2 rounded-full border-hub-primary/30 bg-white/80 px-6 sm:w-auto">
+                <Link to="/business-counselling">
                   <BriefcaseBusiness className="h-4 w-4" />
                   Business counselling
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-hub-muted">
               <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-hub-primary" />Private by default</span>
               <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-hub-primary" />Online or in person</span>
             </div>
-          </Reveal>
+            <Link to="/how-it-works" className="group mt-7 inline-flex items-center gap-3 rounded-full pr-4 text-sm font-semibold text-hub-text transition-colors hover:text-hub-primary">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-hub-primary shadow-md transition-transform group-hover:scale-105">
+                <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />
+              </span>
+              See how Nsangiza Hub works
+            </Link>
+          </ScrollReveal>
 
           <div className="anim-pop relative mx-auto w-full max-w-[600px] lg:ml-auto">
             <div className="absolute -inset-3 rounded-[48%_0_0_48%] border-[10px] border-hub-primary/80 sm:-inset-5 sm:border-[14px]" />
@@ -178,22 +152,28 @@ export default function Home() {
 
       <section id="about" className="container-hub scroll-mt-24 py-16 sm:py-24">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          <Reveal className="relative">
-            <div className="absolute -left-4 -top-4 h-28 w-28 rounded-tl-[2.5rem] border-l-2 border-t-2 border-hub-primary/40" />
+          <ScrollReveal className="relative mx-auto min-h-[350px] w-full max-w-xl sm:min-h-[430px]">
+            <div className="absolute left-5 top-4 h-28 w-28 rounded-full bg-hub-primary-light sm:left-10 sm:top-6" />
             <img
               src="/images/cover-breath.jpg"
               alt="A person taking a quiet moment to pause and breathe"
               loading="lazy"
-              className="relative aspect-[1.22] w-full rounded-[2rem] object-cover shadow-xl shadow-hub-text/10"
+              className="absolute left-0 top-0 h-[78%] w-[62%] rounded-[2rem] object-cover shadow-xl shadow-hub-text/10"
             />
-            <div className="absolute -bottom-5 right-4 flex max-w-[270px] items-center gap-3 rounded-2xl bg-white p-4 shadow-xl sm:right-8">
+            <img
+              src="/images/cover-community.jpg"
+              alt="A group standing together in a moment of connection"
+              loading="lazy"
+              className="absolute bottom-0 right-0 h-[70%] w-[58%] rotate-2 rounded-[2rem] border-8 border-white object-cover shadow-xl shadow-hub-text/10 transition-transform duration-500 hover:rotate-0 motion-reduce:transition-none"
+            />
+            <div className="absolute bottom-3 left-2 z-10 flex max-w-[270px] items-center gap-3 rounded-3xl bg-white p-4 shadow-xl sm:bottom-5 sm:left-5">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-hub-primary-light text-hub-primary">
                 <Brain className="h-5 w-5" />
               </span>
               <p className="text-sm font-semibold leading-snug text-hub-text">A little support can make room for a new way forward.</p>
             </div>
-          </Reveal>
-          <Reveal className="lg:py-8" delay={0.08}>
+          </ScrollReveal>
+          <ScrollReveal className="lg:py-8" delay={0.08}>
             <SectionHeading
               eyebrow="About Nsangiza Hub"
               title="A healthier next step starts with being heard."
@@ -218,109 +198,144 @@ export default function Home() {
             <Link to="/how-it-works" className="mt-8 inline-flex items-center gap-2 font-bold text-hub-primary hover:gap-3">
               See how it works <ArrowRight className="h-4 w-4" />
             </Link>
-          </Reveal>
+          </ScrollReveal>
         </div>
       </section>
 
-      <section id="services" className="scroll-mt-20 bg-white py-16 sm:py-20">
-        <div className="container-hub">
-          <Reveal className="mx-auto text-center">
-            <div className="mx-auto max-w-2xl text-center">
-              <SectionHeading
-                eyebrow="Our services"
-                title="The right kind of support for your next step."
-                body="Two focused services, with real professionals ready to help you move forward."
-              />
-            </div>
-          </Reveal>
+      <section id="services" className="relative isolate scroll-mt-20 overflow-hidden bg-[#edf7ed] py-16 sm:py-20">
+        <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full border-[32px] border-white/60" />
+        <div className="container-hub relative">
+          <ScrollReveal className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <SectionHeading
+              eyebrow="Our services"
+              title="A healthier mind. A stronger next step."
+              body="Two focused services, with real professionals ready to help you move forward."
+            />
+            <Link to="/services" className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-hub-text px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-hub-primary">
+              Explore services <ArrowRight className="h-4 w-4" />
+            </Link>
+          </ScrollReveal>
           <div className="mt-10 grid gap-5 lg:grid-cols-2">
-            <Reveal>
-              <Card className="group h-full overflow-hidden rounded-[1.75rem] border-hub-primary/15 bg-[#f4faf5] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+            <ScrollReveal>
+              <Card className="group h-full overflow-hidden rounded-[2rem] border-0 bg-hub-primary text-white transition-all duration-300 hover:-translate-y-1 sm:hover:-rotate-1 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:rotate-0">
                 <CardContent className="flex h-full flex-col p-7 sm:p-9">
-                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-hub-primary shadow-sm">
-                    <Brain className="h-7 w-7" />
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/15 text-white">
+                    <Brain className="h-7 w-7" aria-hidden="true" />
                   </span>
-                  <p className="mt-7 text-xs font-bold uppercase tracking-[0.18em] text-hub-primary">Psychological support</p>
-                  <h3 className="mt-2 max-w-md font-landing text-2xl font-medium text-hub-text sm:text-3xl">Feel heard. Find a way forward.</h3>
-                  <p className="mt-4 max-w-xl flex-1 leading-relaxed text-hub-muted">
+                  <p className="mt-7 text-xs font-bold uppercase tracking-[0.18em] text-white/75">Psychological Support & Mental Health</p>
+                  <h3 className="mt-2 max-w-md font-landing text-2xl font-medium text-white sm:text-3xl">Feel heard. Find a way forward.</h3>
+                  <p className="mt-4 max-w-xl flex-1 leading-relaxed text-white/85">
                     Connect with psychologists and counsellors for support with stress, anxiety, grief, relationships, wellbeing and life transitions.
                   </p>
-                  <Link to="/psychological-support" className="mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-hub-primary px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-hub-primary-dark">
+                  <Link to="/psychological-support" className="mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-hub-primary transition-colors hover:bg-hub-primary-light">
                     Explore mental-health support <ArrowRight className="h-4 w-4" />
                   </Link>
                 </CardContent>
               </Card>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <Card className="group h-full overflow-hidden rounded-[1.75rem] border-[#d6e4c1] bg-[#f8f9f0] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+            </ScrollReveal>
+            <ScrollReveal delay={0.1}>
+              <Card className="group h-full overflow-hidden rounded-[2rem] border-0 bg-[#3b7857] text-white transition-all duration-300 hover:-translate-y-1 sm:hover:rotate-1 hover:shadow-xl motion-reduce:transition-none motion-reduce:hover:rotate-0">
                 <CardContent className="flex h-full flex-col p-7 sm:p-9">
-                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-hub-primary shadow-sm">
-                    <BriefcaseBusiness className="h-7 w-7" />
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/15 text-white">
+                    <BriefcaseBusiness className="h-7 w-7" aria-hidden="true" />
                   </span>
-                  <p className="mt-7 text-xs font-bold uppercase tracking-[0.18em] text-hub-primary">Business counselling</p>
-                  <h3 className="mt-2 max-w-md font-landing text-2xl font-medium text-hub-text sm:text-3xl">Build with practical guidance.</h3>
-                  <p className="mt-4 max-w-xl flex-1 leading-relaxed text-hub-muted">
+                  <p className="mt-7 text-xs font-bold uppercase tracking-[0.18em] text-white/75">Business Counselling & Development</p>
+                  <h3 className="mt-2 max-w-md font-landing text-2xl font-medium text-white sm:text-3xl">Build with practical guidance.</h3>
+                  <p className="mt-4 max-w-xl flex-1 leading-relaxed text-white/85">
                     Work with experienced advisors on business planning, marketing, start-ups, operations, finance and sustainable growth.
                   </p>
-                  <Link to="/business-counselling" className="mt-7 inline-flex w-fit items-center gap-2 rounded-full border border-hub-primary/30 bg-white px-5 py-3 text-sm font-bold text-hub-primary transition-colors hover:bg-hub-primary hover:text-white">
+                  <Link to="/business-counselling" className="mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-hub-primary transition-colors hover:bg-hub-primary-light">
                     Meet a business advisor <ArrowRight className="h-4 w-4" />
                   </Link>
                 </CardContent>
               </Card>
-            </Reveal>
+            </ScrollReveal>
           </div>
         </div>
       </section>
 
-      <section className="bg-hub-primary py-16 text-white sm:py-20">
+      <section className="bg-white py-16 sm:py-20">
         <div className="container-hub grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-          <Reveal>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">A thoughtful way forward</p>
-            <h2 className="mt-3 font-landing text-3xl font-medium leading-tight sm:text-4xl">Support should meet you where you are.</h2>
-            <p className="mt-4 max-w-lg leading-relaxed text-white/80">
+          <ScrollReveal>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-hub-primary">A thoughtful way forward</p>
+            <h2 className="mt-3 font-landing text-3xl font-medium leading-tight text-hub-text sm:text-4xl">Support should meet you where you are.</h2>
+            <p className="mt-4 max-w-lg leading-relaxed text-hub-muted">
               You decide where to begin and what to share. We make it easier to find professional guidance without pressure or judgement.
             </p>
-            <Link to="/safety" className="mt-6 inline-flex items-center gap-2 font-bold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
+            <Link to="/safety" className="mt-6 inline-flex items-center gap-2 font-bold text-hub-primary underline decoration-hub-primary/40 underline-offset-4 hover:decoration-hub-primary">
               Read about safety and privacy <ArrowRight className="h-4 w-4" />
             </Link>
-          </Reveal>
+          </ScrollReveal>
           <div className="grid gap-3 sm:grid-cols-3">
             {principles.map(({ icon: Icon, title, description }, index) => (
-              <Reveal key={title} delay={index * 0.08}>
-                <div className="h-full rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-sm">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15">
-                    <Icon className="h-5 w-5" />
+              <ScrollReveal key={title} delay={index * 0.08}>
+                <div className="h-full rounded-3xl border border-slate-200 bg-[#f8fbf7] p-5 transition-all duration-300 hover:-rotate-1 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:rotate-0">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-hub-primary-light text-hub-primary">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
-                  <h3 className="mt-5 font-landing font-medium">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-white/75">{description}</p>
+                  <h3 className="mt-5 font-landing font-medium text-hub-text">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-hub-muted">{description}</p>
                 </div>
-              </Reveal>
+              </ScrollReveal>
             ))}
           </div>
         </div>
       </section>
 
       <section className="container-hub py-16 sm:py-20">
-        <Reveal className="mx-auto max-w-3xl text-center">
+        <ScrollReveal className="mx-auto max-w-3xl text-center">
           <SectionHeading
             eyebrow="How it works"
             title="A clear path from finding support to taking action."
             body="Start with what matters to you. There is no single right way to begin."
           />
-        </Reveal>
+        </ScrollReveal>
         <div className="relative mt-10 grid gap-4 md:grid-cols-3">
           <div className="absolute left-[16%] right-[16%] top-7 hidden border-t border-dashed border-hub-primary/30 md:block" />
           {steps.map(([number, title, description], index) => (
-            <Reveal key={number} delay={index * 0.08}>
-              <div className="relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <ScrollReveal key={number} delay={index * 0.08}>
+              <div className="relative rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition-all duration-300 hover:rotate-1 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:rotate-0">
                 <span className="relative z-10 flex h-14 w-14 items-center justify-center rounded-full border-4 border-white bg-hub-primary text-sm font-extrabold text-white shadow-md">
                   {number}
                 </span>
                 <h3 className="mt-5 font-landing text-lg font-medium text-hub-text">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-hub-muted">{description}</p>
               </div>
-            </Reveal>
+            </ScrollReveal>
           ))}
+        </div>
+      </section>
+
+      <section id="team" className="scroll-mt-20 bg-white py-16 sm:py-20">
+        <div className="container-hub">
+          <ScrollReveal className="mx-auto max-w-3xl text-center">
+            <SectionHeading
+              eyebrow="Our team"
+              title="Meet the people behind Nsangiza Hub."
+              body="The team that helps bring our psychological support and business counselling services together."
+            />
+          </ScrollReveal>
+          {loadingTeam ? (
+            <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((item) => <Skeleton key={item} className="h-64 rounded-2xl" />)}
+            </div>
+          ) : teamError ? (
+            <p className="mt-8 rounded-2xl border border-slate-200 bg-hub-background p-6 text-center text-sm text-hub-muted">
+              Team profiles are temporarily unavailable. <Link to="/help/contact" className="font-semibold text-hub-primary underline">Contact us</Link>.
+            </p>
+          ) : teamMembers.length ? (
+            <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {teamMembers.map((member) => (
+                <ScrollReveal key={member.id}>
+                  <TeamMemberCard member={member} />
+                </ScrollReveal>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-8 rounded-2xl border border-dashed border-slate-200 bg-hub-background p-6 text-center text-sm text-hub-muted">
+              Staff profiles will appear here once they are added by the Nsangiza Hub team.
+            </p>
+          )}
         </div>
       </section>
 
@@ -391,12 +406,12 @@ export default function Home() {
             </Link>
           </div>
           {loadingResources ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[1, 2, 3, 4].map((item) => <Skeleton key={item} className="h-52 rounded-2xl" />)}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((item) => <Skeleton key={item} className="h-52 rounded-2xl" />)}
             </div>
           ) : resources.length ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {resources.slice(0, 4).map((resource) => <ResourceCard key={resource.id} resource={resource} />)}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {resources.slice(0, 3).map((resource) => <ResourceCard key={resource.id} resource={resource} />)}
             </div>
           ) : (
             <div className="rounded-2xl bg-hub-background p-7 sm:p-9">
@@ -414,56 +429,74 @@ export default function Home() {
       </section>
 
       <section className="container-hub py-16 sm:py-20">
-        <Reveal>
-          <div className="grid overflow-hidden rounded-[2rem] bg-[#edf7ed] lg:grid-cols-[1.05fr_0.95fr]">
-            <div className="p-7 sm:p-10 lg:p-12">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-hub-primary shadow-sm">
-                <CalendarDays className="h-6 w-6" />
-              </span>
-              <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-hub-primary">Learn together</p>
-              <h2 className="mt-2 max-w-lg font-landing text-3xl font-medium leading-tight text-hub-text sm:text-4xl">Seminars for stronger minds and stronger businesses.</h2>
-              <p className="mt-4 max-w-xl leading-relaxed text-hub-muted">
+        <ScrollReveal>
+          <div className="relative isolate min-h-[360px] overflow-hidden rounded-[2rem] bg-hub-text sm:min-h-[420px]">
+            <img
+              src="/images/cover-yoga.jpg"
+              alt="A group taking part in a guided wellbeing session"
+              loading="lazy"
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-hub-text/90 via-hub-text/55 to-hub-text/10" />
+            <div className="relative z-10 flex min-h-[360px] max-w-3xl flex-col justify-center p-7 text-white sm:min-h-[420px] sm:p-12">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/75">Learn together</p>
+              <h2 className="mt-3 max-w-2xl font-landing text-3xl font-medium leading-tight sm:text-4xl">
+                Seminars for stronger minds and stronger businesses.
+              </h2>
+              <p className="mt-4 max-w-xl leading-relaxed text-white/85">
                 Take part in learning sessions that bring practical ideas and professional guidance together.
               </p>
-              <Link to="/register" className="mt-7 inline-flex items-center gap-2 rounded-full bg-hub-primary px-5 py-3 text-sm font-bold text-white hover:bg-hub-primary-dark">
-                Get started <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-            <div className="relative min-h-56 overflow-hidden lg:min-h-full">
-              <img
-                src="/images/cover-yoga.jpg"
-                alt="A group taking part in a guided wellbeing session"
-                loading="lazy"
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#edf7ed] via-[#edf7ed]/15 to-transparent lg:from-[#edf7ed]/70 lg:via-transparent" />
-              <div className="absolute bottom-5 right-5 flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-hub-text shadow-lg backdrop-blur">
-                <Video className="h-4 w-4 text-hub-primary" /> Online or in person
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Link to="/register" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-hub-primary transition-colors hover:bg-hub-primary-light">
+                  Get started <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link to="/how-it-works" className="inline-flex items-center gap-2 rounded-full border border-white/50 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10">
+                  See how it works <ArrowRight className="h-4 w-4" />
+                </Link>
               </div>
             </div>
+            <div className="absolute bottom-5 right-5 flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-hub-text shadow-lg backdrop-blur">
+              <CalendarDays className="h-4 w-4 text-hub-primary" aria-hidden="true" /> Seminars and guided learning
+            </div>
           </div>
-        </Reveal>
+        </ScrollReveal>
       </section>
 
-      <section className="relative isolate overflow-hidden bg-hub-primary py-16 text-white sm:py-20">
-        <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full border-[40px] border-white/10" />
-        <Reveal className="container-hub relative text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">When you are ready</p>
-          <h2 className="mx-auto mt-3 max-w-3xl font-landing text-3xl font-medium leading-tight sm:text-5xl">Your next step can start here.</h2>
-          <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-white/80">
-            Find psychological support, talk with a business advisor, or explore resources at your own pace.
-          </p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link to="/psychological-support">
-              <Button size="lg" variant="secondary" className="w-full gap-2 rounded-full px-6 sm:w-auto">
-                Find support <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
-            <Link to="/business-counselling" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10">
-              Speak with an advisor <ChevronRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </Reveal>
+      <section className="relative isolate overflow-hidden bg-[#edf7ed] py-16 sm:py-20">
+        <div className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full border-[32px] border-white/60" />
+        <div className="container-hub relative">
+          <ScrollReveal>
+            <div className="grid overflow-hidden rounded-[2rem] bg-hub-primary text-white shadow-xl lg:grid-cols-[1.05fr_0.95fr]">
+              <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-12">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/75">When you are ready</p>
+                <h2 className="mt-3 max-w-xl font-landing text-3xl font-medium leading-tight sm:text-4xl">Your next step can start here.</h2>
+                <p className="mt-4 max-w-xl leading-relaxed text-white/85">
+                  Find psychological support, talk with a business advisor, or explore resources at your own pace.
+                </p>
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <Link to="/psychological-support" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold text-hub-primary transition-colors hover:bg-hub-primary-light">
+                    Find support <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link to="/business-counselling" className="inline-flex items-center gap-2 rounded-full border border-white/50 px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10">
+                    Speak with an advisor <ChevronRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              </div>
+              <div className="relative min-h-[260px] overflow-hidden lg:min-h-[360px]">
+                <img
+                  src="/images/cover-community.jpg"
+                  alt="People standing together in a moment of connection"
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-hub-primary/35 to-transparent lg:bg-gradient-to-r lg:from-hub-primary/25 lg:to-transparent" />
+                <div className="hero-float absolute bottom-5 right-5 flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-hub-text shadow-lg backdrop-blur">
+                  <Video className="h-4 w-4 text-hub-primary" aria-hidden="true" /> Online or in person
+                </div>
+              </div>
+            </div>
+          </ScrollReveal>
+        </div>
       </section>
     </div>
   )

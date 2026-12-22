@@ -26,7 +26,7 @@ export function ProviderCard({ provider, verifiedOnly = true }: { provider: Prof
   }
 
   return (
-    <Card className="group overflow-hidden transition-shadow hover:shadow-lg">
+    <Card className="group overflow-hidden rounded-3xl transition-all duration-300 hover:-translate-y-1 sm:hover:-rotate-[0.5deg] hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:rotate-0">
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 items-center gap-3">

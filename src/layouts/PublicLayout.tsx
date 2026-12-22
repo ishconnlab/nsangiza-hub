@@ -9,10 +9,11 @@ import { useAuth } from '../hooks/auth-context'
 import { useI18n } from '../i18n/LanguageProvider'
 import { dashboardPathFor } from '../router/guards'
 
-const NAV_LINKS: { to: string; key: 'nav.home' | 'nav.about' | 'nav.services' | 'nav.resources' | 'footer.contact' }[] = [
+const NAV_LINKS: { to: string; key: 'nav.home' | 'nav.about' | 'nav.services' | 'nav.team' | 'nav.resources' | 'footer.contact' }[] = [
   { to: '/#home', key: 'nav.home' },
-  { to: '/#about', key: 'nav.about' },
-  { to: '/#services', key: 'nav.services' },
+  { to: '/about', key: 'nav.about' },
+  { to: '/services', key: 'nav.services' },
+  { to: '/#team', key: 'nav.team' },
   { to: '/#resources', key: 'nav.resources' },
   { to: '/#contact', key: 'footer.contact' },
 ]
@@ -161,6 +162,7 @@ export default function PublicLayout() {
             <nav className="mt-4 flex flex-col items-start gap-3 text-sm text-hub-muted" aria-label={t('footer.explore')}>
               <Link to="/psychological-support" className="hover:text-hub-primary">{t('nav.psychologicalSupport')}</Link>
               <Link to="/business-counselling" className="hover:text-hub-primary">{t('nav.businessCounselling')}</Link>
+              <Link to="/services" className="hover:text-hub-primary">{t('nav.services')}</Link>
               <Link to="/resources" className="hover:text-hub-primary">{t('footer.wellbeing')}</Link>
               <Link to="/how-it-works" className="hover:text-hub-primary">{t('footer.howItWorks')}</Link>
             </nav>
@@ -168,7 +170,8 @@ export default function PublicLayout() {
           <div>
             <h2 className="font-bold text-hub-text">{t('footer.company')}</h2>
             <nav className="mt-4 flex flex-col items-start gap-3 text-sm text-hub-muted" aria-label={t('footer.company')}>
-              <Link to="/#about" className="hover:text-hub-primary">{t('nav.about')}</Link>
+              <Link to="/about" className="hover:text-hub-primary">{t('nav.about')}</Link>
+              <Link to="/#team" className="hover:text-hub-primary">{t('nav.team')}</Link>
               <Link to="/join" className="hover:text-hub-primary">{t('footer.forProfessionals')}</Link>
               <Link to="/safety" className="hover:text-hub-primary">{t('footer.safety')}</Link>
               <Link to="/help/contact" className="hover:text-hub-primary">{t('footer.contact')}</Link>

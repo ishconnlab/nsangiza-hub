@@ -11,6 +11,12 @@ The platform connects users with verified professionals, supports secure
 appointments and communication, and provides seminars, books and educational
 resources related to these two areas.
 
+The public site includes connected home, about (`/about`) and services
+(`/services`) pages that link into the relevant professional directories.
+The public landing page can also display staff profiles managed by
+administrators. Only published profiles are shown; no example staff identities
+are seeded.
+
 **Brand name:** always use **Nsangiza Hub**.
 
 ## Platform identity
@@ -47,7 +53,7 @@ approvals have been obtained and verified.
 | --- | --- |
 | `USER` | Discover professionals, book consultations, complete check-ins, manage appointments, access resources and communicate privately |
 | `PROFESSIONAL` | Manage a public profile, verification documents, availability, consultation types, appointments, follow-ups and relevant learning content |
-| `ADMIN` | Manage users, professionals, verification, appointments, seminars, books, resources and platform operations |
+| `ADMIN` | Manage users, professionals, verification, appointments, seminars, books, resources, public staff profiles and platform operations |
 | `SUPER_ADMIN` | Existing super-administrator capabilities |
 | `MODERATOR` | Approved moderation and safeguarding responsibilities, where required |
 | `SUPERVISOR` | Approved safeguarding and review responsibilities, where required |
@@ -146,6 +152,7 @@ MongoDB Atlas or local MongoDB
 Optional integrations:
   LiveKit - audio/video consultations
   Resend  - password-reset email
+  Cloudinary - admin-managed team and resource images
 ```
 
 | Component | Technology |
@@ -263,10 +270,17 @@ Copy `server/.env.example` to `server/.env`.
 | `LIVEKIT_API_SECRET` | LiveKit server API secret |
 | `RESEND_API_KEY` | Resend API key for password-reset email |
 | `PASSWORD_RESET_FROM` | Verified sender address used by Resend |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary account cloud name for image uploads |
+| `CLOUDINARY_API_KEY` | Cloudinary API key; server-side only |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret; server-side only |
 | `PUBLIC_APP_URL` | Public frontend origin used for reset links |
 
-LiveKit and password-reset features remain unavailable until their credentials
-are configured.
+LiveKit, password-reset email and image uploads remain unavailable until their
+credentials are configured. Add Cloudinary credentials to `server/.env` locally
+and to the API service's environment in production; never add them to frontend
+environment variables. The admin-only Media Library stores uploads in
+Cloudinary and lets administrators reuse them for team photos and resource cover
+images. Uploads accept JPG, PNG and WebP files up to 5 MB.
 
 ## Authentication and authorization
 
@@ -313,7 +327,7 @@ The API base path is `/api/v1`.
 | Notifications | List, read and delete notifications |
 | Emergency | Public emergency contact data |
 | Documents | Authenticated verification-document delivery |
-| Admin | Users, professionals, verification, safeguarding, resources, seminars, payments, analytics, audit logs and system status |
+| Admin | Users, professionals, verification, safeguarding, resources, public staff profiles, media library, seminars, payments, analytics, audit logs and system status |
 
 Health endpoints:
 

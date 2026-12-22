@@ -23,6 +23,7 @@ beforeEach(async () => {
 })
 
 afterAll(async () => {
+  await mongoose.connection.db?.dropDatabase()
   await mongoose.disconnect()
 })
 
@@ -340,5 +341,81 @@ describe('seminars, resources and private documents', () => {
       .get(`/api/v1/documents/${fileName}`)
       .set('Authorization', `Bearer ${proToken}`)
     expect(owner.status).toBe(200)
+  })
+})
+
+describe('admin-managed public team profiles', () => {
+  it('restricts management to administrators and exposes only published profile fields', async () => {
+    const user = await registerUser({ email: 'team-user@example.rw', displayName: 'Team Visitor' })
+    const forbiddenList = await request(app)
+      .get('/api/v1/admin/team')
+      .set('Authorization', `Bearer ${user.body.data.accessToken}`)
+    expect(forbiddenList.status).toBe(403)
+
+    const forbiddenCreate = await request(app)
+      .post('/api/v1/admin/team')
+      .set('Authorization', `Bearer ${user.body.data.accessToken}`)
+      .send({ name: 'Unauthorized Profile', title: 'Test', published: true })
+    expect(forbiddenCreate.status).toBe(403)
+
+    const passwordHash = await bcrypt.hash('TeamAdmin!2026', 10)
+    await mongoose.connection.collection('users').insertOne({
+      email: 'team-admin@example.rw',
+      passwordHash,
+      displayName: 'Team Admin',
+      role: 'ADMIN',
+      active: true,
+      authVersion: 0,
+      onboarding: {},
+      consent: { accepted: true, acceptedAt: new Date(), version: 'test' },
+      notificationSettings: {},
+      privacySettings: {},
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+    const login = await request(app).post('/api/v1/auth/login').send({
+      email: 'team-admin@example.rw',
+      password: 'TeamAdmin!2026',
+    })
+    expect(login.status).toBe(200)
+    const adminToken = login.body.data.accessToken as string
+
+    const created = await request(app)
+      .post('/api/v1/admin/team')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'Test Staff Member', title: 'Operations', bio: 'A test profile.', order: 2 })
+    expect(created.status).toBe(201)
+    const memberId = created.body.data.member.id as string
+
+    const hidden = await request(app).get('/api/v1/team')
+    expect(hidden.status).toBe(200)
+    expect(hidden.body.data.members).toEqual([])
+
+    const adminList = await request(app).get('/api/v1/admin/team').set('Authorization', `Bearer ${adminToken}`)
+    expect(adminList.status).toBe(200)
+    expect(adminList.body.data.members).toHaveLength(1)
+
+    const published = await request(app)
+      .patch(`/api/v1/admin/team/${memberId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ published: true, imageUrl: '/images/team-test.webp' })
+    expect(published.status).toBe(200)
+
+    const publicList = await request(app).get('/api/v1/team')
+    expect(publicList.status).toBe(200)
+    expect(publicList.body.data.members).toHaveLength(1)
+    expect(publicList.body.data.members[0]).toEqual({
+      id: memberId,
+      name: 'Test Staff Member',
+      title: 'Operations',
+      bio: 'A test profile.',
+      imageUrl: '/images/team-test.webp',
+      order: 2,
+    })
+
+    const deleted = await request(app)
+      .delete(`/api/v1/admin/team/${memberId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+    expect(deleted.status).toBe(200)
   })
 })

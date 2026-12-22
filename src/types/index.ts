@@ -295,6 +295,32 @@ export interface ResourceDetail extends Resource {
   itent?: never
 }
 
+export interface TeamMember {
+  id: string
+  name: string
+  title: string
+  bio: string
+  imageUrl: string
+  order: number
+  published: boolean
+  createdAt?: string
+  updatedAt?: string
+}
+
+export type TeamMemberInput = Pick<TeamMember, 'name' | 'title' | 'bio' | 'imageUrl' | 'order' | 'published'>
+
+export interface MediaAsset {
+  id: string
+  publicId: string
+  secureUrl: string
+  originalName: string
+  format: string
+  width: number
+  height: number
+  bytes: number
+  createdAt: string
+}
+
 export interface AppNotification {
   id: string
   type: 'appointment' | 'message' | 'follow-up' | 'professional' | 'system'

@@ -23,6 +23,8 @@ import contactRouter from './routes/contact'
 import documentsRouter from './routes/documents'
 import callNotesRouter from './routes/callNotes'
 import marketplaceRouter from './routes/marketplace'
+import teamRouter from './routes/team'
+import adminMediaRouter from './routes/adminMedia'
 
 const app = express()
 
@@ -84,6 +86,8 @@ app.use('/api/v1/professional', professionalRouter)
 app.use('/api/v1/admin', adminRouter)
 app.use('/api/v1/documents', documentsRouter)
 app.use('/api/v1/marketplace', marketplaceRouter)
+app.use('/api/v1/team', teamRouter)
+app.use('/api/v1/admin/media', adminMediaRouter)
 app.use('/api/v1/emergency', contactRouter)
 
 app.use(notFoundHandler)

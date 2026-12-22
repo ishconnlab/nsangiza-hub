@@ -9,6 +9,8 @@ import Home from '../pages/public/Home'
 
 const AuthLayout = lazy(() => import('../layouts/AuthLayout'))
 
+const About = lazy(() => import('../pages/public/About'))
+const Services = lazy(() => import('../pages/public/Services'))
 const HowItWorks = lazy(() => import('../pages/public/HowItWorks'))
 const Professionals = lazy(() => import('../pages/public/Professionals'))
 const ProfessionalDetail = lazy(() => import('../pages/public/ProfessionalDetail'))
@@ -52,6 +54,8 @@ const AdminUsers = lazy(() => import('../pages/admin/AdminUsers'))
 const AdminProfessionals = lazy(() => import('../pages/admin/AdminProfessionals'))
 const AdminSafeguarding = lazy(() => import('../pages/admin/AdminSafeguarding'))
 const AdminResources = lazy(() => import('../pages/admin/AdminResources'))
+const AdminTeam = lazy(() => import('../pages/admin/AdminTeam'))
+const AdminMedia = lazy(() => import('../pages/admin/AdminMedia'))
 const AdminAuditLogs = lazy(() => import('../pages/admin/AdminAuditLogs'))
 
 export const router = createBrowserRouter([
@@ -59,6 +63,8 @@ export const router = createBrowserRouter([
     element: <PublicLayout />,
     children: [
       { path: '/', element: <LandingRoute><Home /></LandingRoute> },
+      { path: '/about', element: <About /> },
+      { path: '/services', element: <Services /> },
       { path: '/how-it-works', element: <HowItWorks /> },
       { path: '/professionals', element: <Professionals /> },
       { path: '/psychological-support', element: <Professionals service="psychology" /> },
@@ -172,6 +178,8 @@ export const router = createBrowserRouter([
                   { path: '/admin/seminars', element: <AdminSeminars /> },
                   { path: '/admin/users', element: <AdminUsers /> },
                   { path: '/admin/resources', element: <AdminResources /> },
+                  { path: '/admin/team', element: <AdminTeam /> },
+                  { path: '/admin/media', element: <AdminMedia /> },
                   { path: '/admin/audit-logs', element: <AdminAuditLogs /> },
                 ],
               },

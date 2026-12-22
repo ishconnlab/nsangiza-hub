@@ -62,5 +62,8 @@ export const env = {
   livekitApiSecret: process.env.LIVEKIT_API_SECRET,
   resendApiKey: process.env.RESEND_API_KEY,
   passwordResetFrom: process.env.PASSWORD_RESET_FROM,
+  cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME?.trim(),
+  cloudinaryApiKey: process.env.CLOUDINARY_API_KEY?.trim(),
+  cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET?.trim(),
   publicAppUrl: process.env.PUBLIC_APP_URL ?? (isProduction ? 'https://nsangizahub.vercel.app' : 'http://localhost:5173'),
 } as const

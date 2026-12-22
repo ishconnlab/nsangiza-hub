@@ -10,6 +10,7 @@ import {
   MessageSquare,
   Brain,
   GraduationCap,
+  Image,
   ShieldAlert,
   Smile,
   Tickets,
@@ -67,6 +68,8 @@ export const ADMIN_NAV: NavItem[] = [
   { to: '/admin/seminars', labelKey: 'navApp.seminars', icon: CalendarDays, adminOnly: true },
   { to: '/admin/safeguarding', labelKey: 'navApp.safeguarding', shortKey: 'navApp.safety', icon: ShieldAlert },
   { to: '/admin/resources', labelKey: 'navApp.resources', icon: FolderOpen, adminOnly: true },
+  { to: '/admin/media', labelKey: 'navApp.media', icon: Image, adminOnly: true },
+  { to: '/admin/team', labelKey: 'navApp.team', icon: UsersRound, adminOnly: true },
   { to: '/admin/notifications', labelKey: 'navApp.notifications', shortKey: 'navApp.alerts', icon: Bell },
   { to: '/admin/audit-logs', labelKey: 'navApp.auditLogs', shortKey: 'navApp.audit', icon: Tickets, adminOnly: true },
 ]

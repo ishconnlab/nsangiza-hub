@@ -10,7 +10,7 @@ export function ResourceCard({ resource }: { resource: Resource }) {
   const image = resourcePhoto(resource)
 
   return (
-    <Card className="group overflow-hidden transition-shadow hover:shadow-lg">
+    <Card className="group overflow-hidden rounded-3xl transition-all duration-300 hover:-translate-y-1 sm:hover:rotate-[0.5deg] hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:rotate-0">
       <div className="relative h-36 w-full overflow-hidden bg-slate-100">
         <img
           src={image}
