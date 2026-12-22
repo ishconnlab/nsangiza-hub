@@ -104,6 +104,37 @@
     font-family: Poppins, Inter, system-ui, sans-serif;
   }
 
+  .landing-hero {
+    isolation: isolate;
+  }
+
+  .landing-hero-media {
+    width: 100%;
+  }
+
+  @media (min-width: 80rem) {
+    .landing-hero-media {
+      position: absolute;
+      top: 50%;
+      right: calc((72rem - 100vw) / 2);
+      width: min(42vw, 38rem);
+      margin-right: 0;
+      translate: 0 -50%;
+    }
+  }
+
+  .landing-hero::after {
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2rem;
+    background: #fff;
+    clip-path: polygon(0 38%, 100% 100%, 100% 100%, 0 100%);
+    content: '';
+    pointer-events: none;
+  }
+
   .container-hub {
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
   }
@@ -186,15 +217,15 @@
     100% {
       transform: scale(1);
     }
+  }
 
-    @keyframes hub-float {
-      0%,
-      100% {
-        transform: translateY(0);
-      }
-      50% {
-        transform: translateY(-5px);
-      }
+  @keyframes hub-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-5px);
     }
   }
 }

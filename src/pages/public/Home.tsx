@@ -79,31 +79,30 @@ export default function Home() {
 
   return (
     <div className="landing-page overflow-x-clip">
-      <section id="home" className="relative isolate scroll-mt-20 overflow-hidden bg-[#edf7ed]">
-        <div className="pointer-events-none absolute -left-28 top-10 h-72 w-72 rounded-full border-[36px] border-white/50" />
-        <div className="container-hub relative grid min-h-[590px] items-center gap-10 py-12 sm:py-16 lg:grid-cols-[0.92fr_1.08fr] lg:gap-4 lg:py-20">
+      <section id="home" className="landing-hero relative scroll-mt-20 overflow-hidden bg-[#edf7ed]">
+        <div className="pointer-events-none absolute -left-28 top-6 h-72 w-72 rounded-full bg-[#d9f2d9]/70 sm:top-10" />
+        <div className="container-hub relative grid min-h-[540px] items-center gap-10 pb-14 pt-10 sm:py-16 md:min-h-[420px] md:grid-cols-[1.05fr_0.95fr] md:gap-4 md:pb-16 lg:min-h-[570px] lg:grid-cols-[1.04fr_0.96fr] lg:py-16 lg:pb-20">
           <ScrollReveal className="relative z-10 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-hub-primary/15 bg-white/75 px-4 py-2 text-xs font-bold text-hub-primary shadow-sm">
+            <div className="inline-flex items-center gap-2 rounded-full border border-hub-primary/15 bg-white/80 px-4 py-2 text-xs font-bold tracking-wide text-hub-primary shadow-sm">
               <Sparkles className="h-4 w-4" />
               Support and guidance, made for Rwanda
             </div>
-            <h1 className="mt-6 font-landing text-[2.65rem] font-light leading-[1.08] tracking-[-0.035em] text-hub-text sm:text-6xl lg:text-[4.25rem]">
+            <h1 className="mt-6 max-w-[16ch] font-landing text-[2.8rem] font-medium leading-[1.08] tracking-[-0.045em] text-hub-text sm:text-5xl md:text-[2.25rem] lg:text-[3.8rem]">
               Care for your
               <span className="block text-hub-primary">wellbeing.</span>
-              <span className="block">Guidance for</span>
-              <span className="block text-hub-primary">what comes next.</span>
+              <span className="block">Find your next step.</span>
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-hub-muted sm:text-lg">
               Find confidential psychological support or practical business counselling in one welcoming place.
               Choose a professional and take the next step at your own pace.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="w-full gap-2 rounded-full px-6 shadow-lg shadow-hub-primary/15 sm:w-auto">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row md:flex-col md:items-start md:gap-2 lg:flex-row lg:items-center lg:gap-3">
+              <Button asChild size="lg" className="h-12 w-full gap-2 rounded-xl px-6 font-semibold shadow-lg shadow-hub-primary/15 sm:w-auto">
                 <Link to="/psychological-support">
                   Find support <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="w-full gap-2 rounded-full border-hub-primary/30 bg-white/80 px-6 sm:w-auto">
+              <Button asChild size="lg" variant="outline" className="h-12 w-full gap-2 rounded-xl border-hub-primary/30 bg-white/85 px-6 font-semibold sm:w-auto">
                 <Link to="/business-counselling">
                   <BriefcaseBusiness className="h-4 w-4" />
                   Business counselling
@@ -115,15 +114,15 @@ export default function Home() {
               <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-hub-primary" />Online or in person</span>
             </div>
             <Link to="/how-it-works" className="group mt-7 inline-flex items-center gap-3 rounded-full pr-4 text-sm font-semibold text-hub-text transition-colors hover:text-hub-primary">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-hub-primary shadow-md transition-transform group-hover:scale-105">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-hub-primary text-white shadow-md transition-transform group-hover:scale-105">
                 <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden="true" />
               </span>
               See how Nsangiza Hub works
             </Link>
           </ScrollReveal>
 
-          <div className="anim-pop relative mx-auto w-full max-w-[600px] lg:ml-auto">
-            <div className="absolute -inset-3 rounded-[48%_0_0_48%] border-[10px] border-hub-primary/80 sm:-inset-5 sm:border-[14px]" />
+          <div className="landing-hero-media anim-pop relative mx-auto w-full max-w-[600px] md:mr-[-1.5rem] lg:mr-[-2rem] xl:ml-auto">
+            <div className="absolute -inset-3 rounded-[48%_0_0_48%] border-[10px] border-[#55b64e] sm:-inset-5 sm:border-[14px]" />
             <div className="relative aspect-[1/0.88] overflow-hidden rounded-[48%_0_0_48%] bg-hub-primary/10">
               <img
                 src="/images/resources/counselling.jpg"
@@ -132,7 +131,7 @@ export default function Home() {
                 fetchPriority="high"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-hub-text/35 via-transparent to-transparent" />
-              <div className="hero-float absolute bottom-5 left-5 right-5 rounded-2xl border border-white/60 bg-white/90 p-4 shadow-xl backdrop-blur sm:bottom-8 sm:left-8 sm:right-8 sm:p-5">
+              <div className="hero-float absolute bottom-5 left-5 right-5 rounded-2xl border border-white/60 bg-white/95 p-4 shadow-xl backdrop-blur sm:bottom-8 sm:left-8 sm:right-8 sm:p-5">
                 <div className="flex items-center gap-3">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-hub-primary-light text-hub-primary">
                     <ShieldCheck className="h-5 w-5" />

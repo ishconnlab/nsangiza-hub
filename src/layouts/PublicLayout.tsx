@@ -9,11 +9,10 @@ import { useAuth } from '../hooks/auth-context'
 import { useI18n } from '../i18n/LanguageProvider'
 import { dashboardPathFor } from '../router/guards'
 
-const NAV_LINKS: { to: string; key: 'nav.home' | 'nav.about' | 'nav.services' | 'nav.team' | 'nav.resources' | 'footer.contact' }[] = [
+const NAV_LINKS: { to: string; key: 'nav.home' | 'nav.about' | 'nav.services' | 'nav.resources' | 'footer.contact' }[] = [
   { to: '/#home', key: 'nav.home' },
   { to: '/about', key: 'nav.about' },
   { to: '/services', key: 'nav.services' },
-  { to: '/#team', key: 'nav.team' },
   { to: '/#resources', key: 'nav.resources' },
   { to: '/#contact', key: 'footer.contact' },
 ]
@@ -35,17 +34,28 @@ export default function PublicLayout() {
   return (
     <div className="public-layout flex min-h-screen flex-col bg-hub-background">
       <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur">
-        <div className="container-hub flex h-[4.5rem] items-center justify-between gap-3">
-          <Brand to="/" />
-          <nav className="hidden flex-1 items-center justify-center gap-1 text-xs font-semibold text-hub-muted lg:flex xl:gap-3 xl:text-sm" aria-label="Main">
-            {NAV_LINKS.map((item) => (
-              <Link key={item.to} to={item.to} className="rounded-full px-3 py-2 transition-colors hover:bg-hub-primary-light/70 hover:text-hub-primary">
-                {t(item.key)}
-              </Link>
-            ))}
+        <div className="container-hub flex h-16 items-center justify-between gap-3 sm:h-[4.5rem]">
+          <Brand to="/" className="shrink-0" />
+          <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0 text-xs font-semibold text-hub-muted md:flex lg:text-[0.8125rem] xl:gap-1" aria-label="Main">
+            {NAV_LINKS.map((item) => {
+              const [path, hash] = item.to.split('#')
+              const active = location.pathname === path && (
+                hash ? location.hash === `#${hash}` || (hash === 'home' && !location.hash) : true
+              )
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  aria-current={active ? 'page' : undefined}
+                  className={`whitespace-nowrap rounded-full px-2 py-2 transition-colors lg:px-2.5 xl:px-3 ${active ? 'bg-hub-primary-light text-hub-primary' : 'hover:bg-hub-primary-light/70 hover:text-hub-primary'}`}
+                >
+                  {t(item.key)}
+                </Link>
+              )
+            })}
           </nav>
           <div className="flex items-center gap-2">
-            <LanguageSwitcher className="focus-ring hidden h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm font-medium text-hub-muted transition-colors hover:bg-slate-50 hover:text-hub-primary lg:inline-flex" />
+            <LanguageSwitcher className="focus-ring hidden h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm font-medium text-hub-muted transition-colors hover:bg-slate-50 hover:text-hub-primary xl:inline-flex" />
             {isAuthenticated ? (
               <Link
                 to={dashboardPath}
@@ -58,13 +68,13 @@ export default function PublicLayout() {
               <>
                 <Link
                   to="/login"
-                  className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-hub-primary hover:bg-hub-primary-light lg:inline-flex"
+                  className="hidden h-10 items-center rounded-full px-4 text-sm font-medium text-hub-primary hover:bg-hub-primary-light xl:inline-flex"
                 >
                   {t('nav.login')}
                 </Link>
                 <Link
                   to="/register"
-                  className="hidden h-10 items-center gap-1.5 rounded-full bg-hub-primary px-4 text-sm font-medium text-white transition-colors hover:bg-hub-primary-dark sm:inline-flex"
+                    className="hidden h-10 items-center gap-1.5 rounded-xl bg-hub-primary px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-hub-primary-dark sm:inline-flex"
                 >
                   <UserPlus className="h-4 w-4" />
                   {t('nav.getStarted')}
@@ -77,7 +87,7 @@ export default function PublicLayout() {
               aria-label={t('nav.menu')}
               aria-expanded={menuOpen}
               aria-haspopup="dialog"
-              className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full text-hub-muted transition-colors hover:bg-slate-100 lg:hidden"
+              className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full text-hub-muted transition-colors hover:bg-slate-100 md:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -147,7 +157,7 @@ export default function PublicLayout() {
           <Outlet />
         </Suspense>
       </main>
-      <footer id="contact" className="scroll-mt-20 border-t border-slate-200 bg-white">
+      <footer id="contact" className="scroll-mt-20 border-t border-hub-primary/10 bg-[#edf7ed]">
         <div className="container-hub grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr] lg:py-14">
           <div>
             <Brand />

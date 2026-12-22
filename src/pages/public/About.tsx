@@ -23,9 +23,9 @@ const VALUES = [
 export default function About() {
   return (
     <div className="landing-page overflow-x-clip">
-      <section className="relative isolate overflow-hidden bg-[#edf7ed]">
-        <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full border-[34px] border-white/50" />
-        <div className="container-hub relative grid min-h-[330px] items-center gap-8 py-12 md:grid-cols-[1.05fr_0.95fr] sm:py-16">
+      <section className="landing-hero relative overflow-hidden bg-[#edf7ed]">
+        <div className="pointer-events-none absolute -left-28 top-6 h-64 w-64 rounded-full bg-[#d9f2d9]/70" />
+        <div className="container-hub relative grid min-h-[330px] items-center gap-8 pb-12 pt-10 sm:py-14 md:grid-cols-[1.05fr_0.95fr]">
           <ScrollReveal className="relative z-10">
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-hub-primary">About Nsangiza Hub</p>
             <h1 className="mt-4 max-w-2xl font-landing text-4xl font-light leading-tight tracking-tight text-hub-text sm:text-5xl">
@@ -35,19 +35,14 @@ export default function About() {
               A welcoming place to find psychological support, grow a business, and learn at your own pace.
             </p>
           </ScrollReveal>
-          <ScrollReveal className="relative mx-auto w-full max-w-lg" delay={0.08}>
-            <div className="absolute -right-4 -top-4 h-24 w-24 rounded-tr-[2rem] border-r-2 border-t-2 border-hub-primary/40" />
+          <ScrollReveal className="relative mx-auto w-full max-w-[330px] lg:mr-0" delay={0.08}>
+            <div className="absolute -inset-3 rounded-full border-[10px] border-[#55b64e] sm:-inset-4" />
             <img
               src="/images/cover-community.jpg"
               alt="People taking part in a supportive group conversation"
-              className="relative aspect-[1.45] w-full rounded-[2rem] object-cover shadow-xl shadow-hub-text/10"
+              className="relative aspect-square w-full rounded-full object-cover shadow-xl shadow-hub-text/10"
             />
-            <div className="absolute -bottom-5 left-4 flex items-center gap-3 rounded-2xl bg-white p-4 shadow-xl sm:left-8">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-hub-primary-light text-hub-primary">
-                <HeartHandshake className="h-5 w-5" />
-              </span>
-              <p className="max-w-[190px] text-sm font-semibold leading-snug text-hub-text">Practical guidance, with care.</p>
-            </div>
+            <div className="pointer-events-none absolute -bottom-5 -left-12 hidden h-20 w-20 bg-[radial-gradient(#a9dca3_1.5px,transparent_1.5px)] [background-size:12px_12px] sm:block" />
           </ScrollReveal>
         </div>
       </section>
