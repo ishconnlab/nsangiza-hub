@@ -8,6 +8,7 @@ export default {
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
         display: ['Manrope', 'Inter', 'system-ui', 'sans-serif'],
+        landing: ['Poppins', 'Inter', 'system-ui', 'sans-serif'],
       },
       colors: {
         hub: {

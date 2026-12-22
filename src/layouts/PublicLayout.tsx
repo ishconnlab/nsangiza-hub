@@ -1,5 +1,5 @@
-import { Suspense, useState } from 'react'
-import { Link, Outlet } from 'react-router-dom'
+import { Suspense, useEffect, useState } from 'react'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { ArrowRight, Menu, UserPlus } from 'lucide-react'
 import Brand from '../components/Brand'
 import { Loading } from '../components/PageHeader'
@@ -9,34 +9,42 @@ import { useAuth } from '../hooks/auth-context'
 import { useI18n } from '../i18n/LanguageProvider'
 import { dashboardPathFor } from '../router/guards'
 
-const NAV_LINKS: { to: string; key: 'nav.psychologicalSupport' | 'nav.businessCounselling' | 'nav.resources' | 'nav.safety' | 'nav.forProfessionals' }[] = [
-  { to: '/psychological-support', key: 'nav.psychologicalSupport' },
-  { to: '/business-counselling', key: 'nav.businessCounselling' },
-  { to: '/resources', key: 'nav.resources' },
-  { to: '/safety', key: 'nav.safety' },
-  { to: '/join', key: 'nav.forProfessionals' },
+const NAV_LINKS: { to: string; key: 'nav.home' | 'nav.about' | 'nav.services' | 'nav.resources' | 'footer.contact' }[] = [
+  { to: '/#home', key: 'nav.home' },
+  { to: '/#about', key: 'nav.about' },
+  { to: '/#services', key: 'nav.services' },
+  { to: '/#resources', key: 'nav.resources' },
+  { to: '/#contact', key: 'footer.contact' },
 ]
 
 export default function PublicLayout() {
   const { isAuthenticated, user, onboardingComplete } = useAuth()
   const { t } = useI18n()
+  const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const dashboardPath = user?.role === 'USER' && !onboardingComplete ? '/onboarding' : dashboardPathFor(user?.role)
 
+  useEffect(() => {
+    if (location.pathname !== '/' || !location.hash) return
+    const id = decodeURIComponent(location.hash.slice(1))
+    const frame = window.requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }))
+    return () => window.cancelAnimationFrame(frame)
+  }, [location.hash, location.pathname])
+
   return (
-    <div className="flex min-h-screen flex-col bg-hub-background">
+    <div className="public-layout flex min-h-screen flex-col bg-hub-background">
       <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-white/85 backdrop-blur">
-        <div className="container-hub flex h-16 items-center justify-between gap-4">
+        <div className="container-hub flex h-[4.5rem] items-center justify-between gap-3">
           <Brand to="/" />
-          <nav className="hidden items-center gap-6 text-sm font-medium text-hub-muted md:flex" aria-label="Main">
+          <nav className="hidden flex-1 items-center justify-center gap-1 text-xs font-semibold text-hub-muted lg:flex xl:gap-3 xl:text-sm" aria-label="Main">
             {NAV_LINKS.map((item) => (
-              <Link key={item.to} to={item.to} className="transition-colors hover:text-hub-primary">
+              <Link key={item.to} to={item.to} className="rounded-full px-3 py-2 transition-colors hover:bg-hub-primary-light/70 hover:text-hub-primary">
                 {t(item.key)}
               </Link>
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <LanguageSwitcher className="focus-ring hidden h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm font-medium text-hub-muted transition-colors hover:bg-slate-50 hover:text-hub-primary md:inline-flex" />
+            <LanguageSwitcher className="focus-ring hidden h-10 items-center gap-2 rounded-full border border-slate-200 bg-white px-3 text-sm font-medium text-hub-muted transition-colors hover:bg-slate-50 hover:text-hub-primary lg:inline-flex" />
             {isAuthenticated ? (
               <Link
                 to={dashboardPath}
@@ -68,7 +76,7 @@ export default function PublicLayout() {
               aria-label={t('nav.menu')}
               aria-expanded={menuOpen}
               aria-haspopup="dialog"
-              className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full text-hub-muted transition-colors hover:bg-slate-100 md:hidden"
+              className="focus-ring inline-flex h-10 w-10 items-center justify-center rounded-full text-hub-muted transition-colors hover:bg-slate-100 lg:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -138,6 +146,44 @@ export default function PublicLayout() {
           <Outlet />
         </Suspense>
       </main>
+      <footer id="contact" className="scroll-mt-20 border-t border-slate-200 bg-white">
+        <div className="container-hub grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr] lg:py-14">
+          <div>
+            <Brand />
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-hub-muted">{t('footer.tagline')}</p>
+            <p className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-hub-primary">
+              <span className="h-2 w-2 rounded-full bg-hub-primary" />
+              {t('footer.private')}
+            </p>
+          </div>
+          <div>
+            <h2 className="font-bold text-hub-text">{t('footer.explore')}</h2>
+            <nav className="mt-4 flex flex-col items-start gap-3 text-sm text-hub-muted" aria-label={t('footer.explore')}>
+              <Link to="/psychological-support" className="hover:text-hub-primary">{t('nav.psychologicalSupport')}</Link>
+              <Link to="/business-counselling" className="hover:text-hub-primary">{t('nav.businessCounselling')}</Link>
+              <Link to="/resources" className="hover:text-hub-primary">{t('footer.wellbeing')}</Link>
+              <Link to="/how-it-works" className="hover:text-hub-primary">{t('footer.howItWorks')}</Link>
+            </nav>
+          </div>
+          <div>
+            <h2 className="font-bold text-hub-text">{t('footer.company')}</h2>
+            <nav className="mt-4 flex flex-col items-start gap-3 text-sm text-hub-muted" aria-label={t('footer.company')}>
+              <Link to="/#about" className="hover:text-hub-primary">{t('nav.about')}</Link>
+              <Link to="/join" className="hover:text-hub-primary">{t('footer.forProfessionals')}</Link>
+              <Link to="/safety" className="hover:text-hub-primary">{t('footer.safety')}</Link>
+              <Link to="/help/contact" className="hover:text-hub-primary">{t('footer.contact')}</Link>
+              <Link to="/privacy" className="hover:text-hub-primary">{t('footer.privacy')}</Link>
+              <Link to="/terms" className="hover:text-hub-primary">{t('footer.terms')}</Link>
+            </nav>
+          </div>
+        </div>
+        <div className="border-t border-slate-100">
+          <div className="container-hub flex flex-col gap-2 py-4 text-xs text-hub-muted sm:flex-row sm:items-center sm:justify-between">
+            <p>© Nsangiza Hub. All rights reserved.</p>
+            <p className="max-w-2xl leading-relaxed">{t('footer.crisis')}</p>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }

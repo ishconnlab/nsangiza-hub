@@ -13,6 +13,9 @@ export const LANGUAGES: LanguageOption[] = [
 ]
 
 const en = {
+  'nav.home': 'Home',
+  'nav.about': 'About',
+  'nav.services': 'Services',
   'nav.findSupport': 'Find support',
   'nav.psychologicalSupport': 'Mental-health support',
   'nav.businessCounselling': 'Business counselling',
@@ -426,6 +429,9 @@ const en = {
 export type TranslationKey = keyof typeof en
 
 const rw: Partial<Record<TranslationKey, string>> = {
+  'nav.home': 'Ahabanza',
+  'nav.about': 'Ibyerekeye',
+  'nav.services': 'Serivisi',
   'nav.findSupport': 'Shaka ubufasha',
   'nav.psychologicalSupport': 'Ubufasha bwo mu mutwe',
   'nav.businessCounselling': 'Inama z’ubucuruzi',
@@ -826,6 +832,9 @@ const rw: Partial<Record<TranslationKey, string>> = {
 }
 
 const fr: Partial<Record<TranslationKey, string>> = {
+  'nav.home': 'Accueil',
+  'nav.about': 'À propos',
+  'nav.services': 'Services',
   'nav.findSupport': 'Trouver du soutien',
   'nav.psychologicalSupport': 'Soutien psychologique',
   'nav.businessCounselling': 'Conseil aux entreprises',

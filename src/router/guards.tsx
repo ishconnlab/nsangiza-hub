@@ -13,8 +13,7 @@ export function dashboardPathFor(role?: Role | string): string {
 }
 
 export function LandingRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading, user, onboardingComplete } = useAuth()
-  if (isLoading) return <div className="grid min-h-screen place-items-center"><Loading label="Checking your session…" /></div>
+  const { isAuthenticated, user, onboardingComplete } = useAuth()
   if (isAuthenticated && user) {
     if (user.role === 'USER' && !onboardingComplete) return <Navigate to="/onboarding" replace />
     return <Navigate to={dashboardPathFor(user.role)} replace />
