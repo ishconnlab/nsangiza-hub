@@ -8,6 +8,7 @@ import Appointment, { type AppointmentDocument } from '../models/Appointment'
 import Professional from '../models/Professional'
 import Notification from '../models/Notification'
 import User from '../models/User'
+import Payment from '../models/Payment'
 import { randomBytes } from 'node:crypto'
 const router = Router()
 router.use(requireAuth)
@@ -111,6 +112,7 @@ function assertWithinAvailability(professional: { availability?: readonly Availa
 }
 const createSchema = z.object({
   professionalId: z.string().min(1),
+  paymentId: z.string().min(1),
   date: z.string().min(1, 'Please choose a date and time.'),
   durationMin: z.number().int().min(15).max(180).optional(),
   type: z.enum(['Secure chat', 'Audio call', 'Video call', 'In-person']).optional(),
@@ -134,6 +136,9 @@ router.get(
     const size = Math.min(50, Math.max(1, Number(pageSize) || 50))
     const total = await Appointment.countDocuments(filter)
     const items = await Appointment.find(filter).sort({ date: -1 }).skip((pageNum - 1) * size).limit(size).lean()
+    const appointmentPaymentIds = items.map((appointment) => appointment.payment).filter(Boolean)
+    const paidPayments = await Payment.find({ _id: { $in: appointmentPaymentIds }, status: 'paid', serviceType: 'professional' }).select('_id user serviceId').lean()
+    const paidPaymentById = new Map(paidPayments.map((payment) => [String(payment._id), payment]))
     const professionalIds = [...new Set(items.map((appointment) => String(appointment.professional)))]
     const professionals = professionalIds.length
       ? await Professional.find({ _id: { $in: professionalIds } }).select('sessionTypes').lean()
@@ -143,6 +148,10 @@ router.get(
     ]))
     const enrichedAppointments = items.map((appointment) => ({
       ...appointment,
+      paid: (() => {
+        const payment = paidPaymentById.get(String(appointment.payment))
+        return Boolean(payment && String(payment.user) === String(appointment.user) && String(payment.serviceId) === String(appointment.professional))
+      })(),
       availableSessionTypes: [...new Set([
         ...(typesByProfessional.get(String(appointment.professional)) ?? ['Video call']),
         appointment.type,
@@ -159,6 +168,15 @@ router.post(
     if (!professional || professional.verification.status !== 'Approved' || professional.active === false) {
       throw ApiError.notFound('Professional not found.')
     }
+    const payment = await Payment.findOne({
+      _id: body.paymentId,
+      user: req.userId,
+      serviceType: 'professional',
+      serviceId: professional._id,
+      amount: professional.pricePerSession,
+      status: 'paid',
+    }).lean()
+    if (!payment) throw ApiError.forbidden('Please pay first to continue / Nyamuneka wishyure mbere yo gukomeza.')
     const date = new Date(body.date)
     if (Number.isNaN(date.getTime())) throw ApiError.badRequest('Please choose a valid date and time.')
     if (date.getTime() < Date.now() + 5 * 60_000) {
@@ -169,9 +187,12 @@ router.post(
     assertWithinAvailability(professional, date, durationMin)
     const conflict = await findConflict(String(professional._id), date, endDate)
     if (conflict) throw ApiError.badRequest('That time is already taken. Please pick another slot.')
+    const paymentAlreadyUsed = await Appointment.exists({ payment: payment._id, status: { $ne: 'cancelled' } })
+    if (paymentAlreadyUsed) throw ApiError.conflict('This payment has already been used for an appointment.', 'PAYMENT_ALREADY_USED')
     const appointment = await Appointment.create({
       user: req.userId,
       professional: professional._id,
+      payment: payment._id,
       professionalName: professional.name,
       providerType: professional.providerType,
       date,

@@ -9,9 +9,9 @@ import { useAuth } from '../hooks/auth-context'
 import { useI18n } from '../i18n/LanguageProvider'
 import { dashboardPathFor } from '../router/guards'
 
-const NAV_LINKS: { to: string; key: 'nav.findSupport' | 'nav.howItWorks' | 'nav.resources' | 'nav.safety' | 'nav.forProfessionals' }[] = [
-  { to: '/professionals', key: 'nav.findSupport' },
-  { to: '/how-it-works', key: 'nav.howItWorks' },
+const NAV_LINKS: { to: string; key: 'nav.psychologicalSupport' | 'nav.businessCounselling' | 'nav.resources' | 'nav.safety' | 'nav.forProfessionals' }[] = [
+  { to: '/psychological-support', key: 'nav.psychologicalSupport' },
+  { to: '/business-counselling', key: 'nav.businessCounselling' },
   { to: '/resources', key: 'nav.resources' },
   { to: '/safety', key: 'nav.safety' },
   { to: '/join', key: 'nav.forProfessionals' },

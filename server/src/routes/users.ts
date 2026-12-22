@@ -22,7 +22,6 @@ const profileSchema = z.object({
       appointmentReminders: z.boolean().optional(),
       messages: z.boolean().optional(),
       followUps: z.boolean().optional(),
-      community: z.boolean().optional(),
       system: z.boolean().optional(),
     })
     .optional(),
@@ -59,7 +58,6 @@ router.patch(
       user.notificationSettings.appointmentReminders = s.appointmentReminders ?? user.notificationSettings.appointmentReminders
       user.notificationSettings.messages = s.messages ?? user.notificationSettings.messages
       user.notificationSettings.followUps = s.followUps ?? user.notificationSettings.followUps
-      user.notificationSettings.community = s.community ?? user.notificationSettings.community
       user.notificationSettings.system = s.system ?? user.notificationSettings.system
     }
     if (body.privacySettings) {

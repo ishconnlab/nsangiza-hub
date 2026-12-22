@@ -9,7 +9,6 @@ export const adminKeys = {
   pending: ['admin', 'professionals', 'pending'] as const,
   safeguarding: ['admin', 'safeguarding'] as const,
   resources: ['admin', 'resources'] as const,
-  reports: ['admin', 'reports'] as const,
   logs: ['admin', 'logs'] as const,
 }
 
@@ -136,36 +135,6 @@ export function useDeleteResource() {
     mutationFn: (id: string) => del(`/admin/resources/${id}`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: adminKeys.resources })
-    },
-  })
-}
-
-export function useCommunityReports() {
-  return useQuery({
-    queryKey: adminKeys.reports,
-    queryFn: () =>
-      get<{ reports: { id: string; groupName: string; authorName: string; body: string; reason: string; createdAt: string }[] }>('/admin/community/reports'),
-    staleTime: 30_000,
-  })
-}
-
-export function useModeratePost() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ id, hidden, resolve }: { id: string; hidden?: boolean; resolve?: boolean }) =>
-      patch(`/admin/community/posts/${id}/moderate`, { hidden, resolve }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.reports })
-    },
-  })
-}
-
-export function useResolveReport() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (id: string) => patch(`/admin/community/posts/${id}/moderate`, { resolve: true }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: adminKeys.reports })
     },
   })
 }

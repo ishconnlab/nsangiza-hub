@@ -8,17 +8,14 @@ import Appointment from '../models/Appointment'
 import Conversation from '../models/Conversation'
 import Message from '../models/Message'
 import Resource from '../models/Resource'
-import CommunityGroup from '../models/CommunityGroup'
-import CommunityPost from '../models/CommunityPost'
 import Notification from '../models/Notification'
 import FollowUp from '../models/FollowUp'
 import CheckIn from '../models/CheckIn'
 import SafeguardingCase from '../models/SafeguardingCase'
 import { ROLES } from '../constants'
+import { env } from '../config/env'
 import {
   DEMO_PASSWORD,
-  seedCommunityGroups,
-  seedCommunityPosts,
   seedProfessionals,
   seedResources,
   seedSafeguarding,
@@ -32,8 +29,6 @@ const collections = [
   'conversations',
   'messages',
   'resources',
-  'communitygroups',
-  'communityposts',
   'notifications',
   'followups',
   'checkins',
@@ -63,6 +58,9 @@ async function reset(): Promise<void> {
 }
 
 export async function seed(options: { reset?: boolean } = {}): Promise<void> {
+  if (env.isProduction) {
+    throw new Error('Demo data seeding is disabled in production. Use an explicitly approved migration process.')
+  }
   if (options.reset) await reset()
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 10)
 
@@ -113,12 +111,15 @@ export async function seed(options: { reset?: boolean } = {}): Promise<void> {
       const doc = await Professional.create({
         user: user._id,
         name: p.name,
+        type: 'type' in p ? p.type : 'psychology',
+        category: 'category' in p ? p.category : '',
         providerType: p.providerType,
         title: p.title,
         about: p.about,
         city: p.city,
         languages: p.languages,
         specializations: p.specializations,
+        supportAreas: 'supportAreas' in p ? p.supportAreas : [],
         experienceYears: p.experienceYears,
         experience: p.experience,
         qualifications: p.qualifications,
@@ -187,29 +188,6 @@ export async function seed(options: { reset?: boolean } = {}): Promise<void> {
     })),
   )
 
-  // ------------------------------------------------ community
-  const groups = await CommunityGroup.create(
-    seedCommunityGroups.map((g) => ({ ...g, members: [mainUser._id] })),
-  )
-  for (const [index, post] of seedCommunityPosts.entries()) {
-    const author = extraUsers[index % extraUsers.length]
-    const group = groups[index % groups.length]
-    await CommunityPost.create({
-      group: group._id,
-      author: author._id,
-      authorName: author.displayName,
-      body: post.text,
-      reactions: { supportive: post.reactions[0], thoughtful: post.reactions[1], grateful: post.reactions[2] },
-      commentCount: index % 3,
-      comments:
-        index % 3 === 0
-          ? [
-              { authorName: 'Community Member', body: 'Thank you for sharing this. You are not alone.', createdAt: daysFromNow(-1, 12) },
-            ]
-          : [],
-    })
-    await CommunityGroup.updateOne({ _id: group._id }, { $inc: { memberCount: 1 } })
-  }
 
   // ------------------------------------------------ appointments for the demo user
   const appointmentSpecs = [
@@ -327,7 +305,6 @@ export async function seed(options: { reset?: boolean } = {}): Promise<void> {
     { user: mainUser._id, type: 'appointment', title: 'Appointment confirmed', body: 'Your session with Aline Mukamana is confirmed for ' + `${appointments[0].date.toLocaleDateString('en-GB')}`.concat('.'), link: '/app/appointments', read: true },
     { user: mainUser._id, type: 'message', title: 'New message from Eric Niyonzima', body: 'Yes, that works. Thank you.', link: '/app/messages', read: false },
     { user: mainUser._id, type: 'follow-up', title: 'Follow-up reminder', body: 'Your next check-in with Mireille Uwase is due in 3 days.', link: '/app/follow-ups', read: false },
-    { user: mainUser._id, type: 'community', title: 'A post you may find encouraging', body: 'Ã¢â‚¬Å“Started seeing a counsellor last monthÃ¢â‚¬Â¦Ã¢â‚¬Â received 15 supportive reactions.', link: '/app/community', read: false },
     { user: mainUser._id, type: 'system', title: 'Your privacy centre is ready', body: 'You can review your data, consent and download options anytime.', link: '/app/privacy', read: false },
     { user: adminUser._id, type: 'professional', title: 'New professional applications', body: '2 professional applications are awaiting verification.', link: '/admin/professionals/pending', read: false },
   ])
@@ -379,8 +356,6 @@ export async function seed(options: { reset?: boolean } = {}): Promise<void> {
     users: await User.countDocuments(),
     professionalProfiles: await Professional.countDocuments(),
     resources: await Resource.countDocuments(),
-    communityGroups: await CommunityGroup.countDocuments(),
-    communityPosts: await CommunityPost.countDocuments(),
     appointments: await Appointment.countDocuments(),
     conversations: await Conversation.countDocuments(),
     messages: await Message.countDocuments(),

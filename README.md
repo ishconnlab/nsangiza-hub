@@ -1,384 +1,454 @@
-# Nsangiza Hub — Your Safe Space to Talk
+# Nsangiza Hub - Your Safe Space to Talk, Grow & Thrive
 
-A private, digital psychological and mental-health support platform for Rwanda.
-Nsangiza Hub connects people to verified professionals for secure chat, audio and
-video sessions; lets users check in with their mood daily; provides moderated
-peer-community spaces; and gives professionals and administrators the tools to
-run care safely — all as an installable (PWA) app designed to feel native on
-small phones.
+Nsangiza Hub is a Rwanda-focused support and development platform built around
+two primary service areas:
 
-> **Brand note:** the product name is always **"Nsangiza Hub"** — never renamed.
+1. **Psychological Support & Mental Health** - 80% product emphasis
+2. **Business Counselling & Development** - professional guidance for
+   entrepreneurs and growing organisations
 
----
+The platform connects users with verified professionals, supports secure
+appointments and communication, and provides seminars, books and educational
+resources related to these two areas.
 
-## 1. What the system does
+**Brand name:** always use **Nsangiza Hub**.
 
-Four audiences use one connected system:
+## Platform identity
 
-| Audience | Role | What they can do |
-| --- | --- | --- |
-| **Users** | `USER` | Onboard (consent → preferences → quick assessment), book & join appointments, take daily mood check-ins, message professionals securely, join community groups, follow the newsfeed/notifications |
-| **Professionals** | `PROFESSIONAL` | Build a public profile, upload licence/degree documents, set weekly availability, submit for verification, confirm/complete/cancel sessions, manage follow-ups, message clients |
-| **Moderators / supervisors** | `PROFESSIONAL` (staff) | Review the verification queue, moderate community content, run safeguarding case work |
-| **Administrators** | `ADMIN` | Full control: users, professionals & verification, resources, community reports, safeguarding, audit logs and analytics |
+### Psychological Support & Mental Health
 
-Product philosophy: **safe, private, human-first**.
+- Verified mental-health professional directory
+- Clinical, counselling and psychological support profiles
+- Specialisation and availability filtering
+- One-to-one psychological consultations
+- Psycholiteracy articles and learning materials
+- Psychology and wellbeing books
+- Mental-health seminars and collective classes
+- Private check-ins, follow-ups and secure appointment communication
 
-- **Trust by verification** — every listed professional has had documents reviewed by an admin.
-- **Least-privilege data access** — professionals see aggregated summaries by default; check-ins are private to the user and their care team.
-- **Crisis safety built in** — emergency numbers (Rwanda National Police 112, Ambulance 912) are surfaced in the footer, public pages and relevant flows.
-- **Community is moderated** — group rules, report/dismiss moderation and hide/restore for harmful posts.
+Educational content must be clearly distinguished from diagnosis or treatment.
+Nsangiza Hub must not claim clinical or legal certification unless the relevant
+approvals have been obtained and verified.
 
----
+### Business Counselling & Development
 
-## 2. Architecture
+- Verified business advisor directory
+- Marketing and sales guidance
+- Startup feasibility and business-plan support
+- Business growth and expansion
+- Business management and operations
+- Finance and organisational development guidance
+- Entrepreneurship, management and marketing books
+- Business seminars and learning materials
 
+## User roles
+
+| Role | Scope |
+| --- | --- |
+| `USER` | Discover professionals, book consultations, complete check-ins, manage appointments, access resources and communicate privately |
+| `PROFESSIONAL` | Manage a public profile, verification documents, availability, consultation types, appointments, follow-ups and relevant learning content |
+| `ADMIN` | Manage users, professionals, verification, appointments, seminars, books, resources and platform operations |
+| `SUPER_ADMIN` | Existing super-administrator capabilities |
+| `MODERATOR` | Approved moderation and safeguarding responsibilities, where required |
+| `SUPERVISOR` | Approved safeguarding and review responsibilities, where required |
+
+A professional account can support one or both service categories:
+
+- `MENTAL_HEALTH`
+- `BUSINESS_ADVISORY`
+
+Mental-health verification and business-advisor assessment are separate
+workflows. A professional must not be presented as verified until the
+appropriate category-specific review is complete.
+
+## Core workflows
+
+### Professional discovery
+
+Users can search professional profiles by:
+
+- Service category
+- Specialisation
+- Provider type
+- City
+- Language
+- Available consultation type
+- Consultation price
+- Verification status
+
+Professional profiles should contain qualifications, biography, experience,
+specialisations, availability, consultation information and a clear verification
+state.
+
+### Appointment management
+
+Users can request, confirm, reschedule or cancel an appointment. Professionals
+can manage consultation statuses and follow-ups. The backend enforces valid
+status transitions and ownership checks.
+
+Supported consultation types:
+
+- Secure chat
+- Audio call
+- Video call
+- In-person consultation
+
+Online calls use LiveKit where credentials are configured.
+
+### Learning and educational content
+
+The application provides:
+
+- Mental-health and psychology education
+- Marketing, startup and business-development learning materials
+- Seminars and collective classes
+- Psychology and business books
+- Educational resources in supported languages
+
+Educational content must not be presented as medical diagnosis or treatment.
+
+### Seminars
+
+Users can view upcoming seminars, register, view registration status and attend
+online or in-person sessions. Administrators manage seminars and registrations;
+professionals manage relevant seminars subject to permission.
+
+### Payments
+
+The payment architecture must support:
+
+- Psychological consultations
+- Business consultations
+- Paid seminars
+- Books and learning materials
+- Pending, paid, failed and refunded transactions
+- Payment verification and transaction history
+- Administrative payment records
+
+Payment providers must be configured with real provider credentials before live
+transactions are enabled. Nsangiza Hub must not simulate successful payments or
+display a confirmed booking as paid until provider verification succeeds.
+
+## Architecture
+
+```text
+Browser / installed PWA
+  React 19 + Vite + TypeScript
+           |
+           | HTTPS / REST API
+           v
+Express 4 API
+  JWT access tokens + httpOnly refresh cookies
+           |
+           v
+MongoDB Atlas or local MongoDB
+
+Optional integrations:
+  LiveKit - audio/video consultations
+  Resend  - password-reset email
 ```
-┌────────────────────────────────────────────────────────────┐
-│  Frontend (SPA, installable PWA)   → Vercel (static)        │
-│  React 19 · Vite 8 · TypeScript · Tailwind CSS              │
-│  React Router 7 · TanStack Query 5 · Radix UI · sonner      │
-│  Role-based guards → /  /app  /professional  /admin         │
-└───────────────────────────┬────────────────────────────────┘
-                            │  HTTPS  (VITE_API_BASE_URL)
-┌───────────────────────────▼────────────────────────────────┐
-│  API (Express 4 + Mongoose 8 + Zod 4)  → Render (web)       │
-│  JWT access token (Bearer) + httpOnly refresh cookie        │
-│  Routes under /api/v1  ·  health at /health                 │
-└───────────────────────────┬────────────────────────────────┘
-                            │
-                    ┌───────▼────────┐
-                    │  MongoDB Atlas │
-                    └────────────────┘
-```
 
-- Local dev: frontend `http://localhost:5173`, API `http://localhost:4000`.
-- Production: frontend on Vercel, API on Render, database on MongoDB Atlas.
-- Verification uploads land in `server/uploads/documents/` and are streamed only
-  through the authenticated `GET /api/v1/documents/:fileName` route.
+| Component | Technology |
+| --- | --- |
+| Frontend | React 19, React Router 7, TanStack Query 5, Tailwind CSS 3, Radix UI |
+| Backend | Node.js, Express 4, TypeScript, Zod 4 |
+| Database | MongoDB, Mongoose 8 |
+| Authentication | JWT access token, httpOnly refresh cookie, bcrypt password hashing |
+| Calling | LiveKit server SDK and LiveKit Web SDK |
+| PWA | `vite-plugin-pwa` with offline fallback and cached API strategies |
+| SEO | Canonical URLs, Open Graph, JSON-LD, sitemap and robots metadata |
 
----
+## Repository layout
 
-## 3. Tech stack
-
-**Frontend** (`/`)
-- React 19, Vite 8, TypeScript, Tailwind CSS 3, Oxlint
-- React Router 7 (route guards + role redirects)
-- TanStack Query 5 (server state, invalidation, one `queryClient`)
-- Radix UI primitives · `sonner` toasts · `lucide-react`
-- PWA via `vite-plugin-pwa` (service worker, offline fallback, manifest, shortcuts)
-- Build-time SEO plugin: canonical/OG/JSON-LD injection + `sitemap.xml` + `robots.txt`
-
-**Backend** (`/server`)
-- Node + Express 4 + TypeScript (dev with `tsx watch`, prod with `node dist/index.js`)
-- MongoDB via Mongoose 8
-- Zod 4 validation · `bcryptjs` hashing · JWT access/refresh auth
-- `morgan` logging · credentialed `cors` allowlist · security headers · rate limiting
-
----
-
-## 4. Repository layout
-
-```
+```text
 .
-├── index.html, vite.config.ts, vercel.json, render.yaml
-├── .env.example               # frontend build-time vars
-├── public/                    # manifest, icons, offline.html, robots.txt
-├── src/
-│   ├── main.tsx               # providers: QueryClient, Auth, Tooltip, Toaster
-│   ├── router/                # guards.tsx, index.tsx
-│   ├── layouts/               # PublicLayout, AppLayout (mobile shell)
-│   ├── components/            # ui/*, nav/*, Brand, ProviderCard…
-│   ├── hooks/ services/ lib/ config/
-│   └── pages/public|user|professional|admin
-└── server/
-    ├── src/
-    │   ├── index.ts, app.ts, constants.ts
-    │   ├── config/env.ts, lib/{errors,response,db}.ts
-    │   ├── middleware/{auth,error,security,rateLimit}.ts
-    │   ├── models/            # Mongoose models
-    │   ├── routes/            # routers mounted at /api/v1/…
-    │   └── seed/              # demo data + reset
-    ├── .env.example
-    └── uploads/documents      # runtime verification uploads (gitignored)
+|-- public/                  PWA assets and offline page
+|-- src/
+|   |-- components/         Shared UI and navigation
+|   |-- hooks/              Authentication and application hooks
+|   |-- layouts/            Public, authenticated and role layouts
+|   |-- pages/              Public, user, professional and admin screens
+|   |-- router/             Route definitions and role guards
+|   |-- services/           Frontend API clients
+|   `-- i18n/               English, Kinyarwanda and French translations
+|-- server/
+|   |-- src/
+|   |   |-- config/         Environment configuration
+|   |   |-- middleware/     Authentication, security and errors
+|   |   |-- models/         Mongoose models
+|   |   |-- routes/         API route modules
+|   |   `-- seed/           Controlled demo data
+|   `-- uploads/documents/  Verification uploads
+|-- render.yaml             Render API deployment blueprint
+|-- vercel.json             Vercel build and SPA configuration
+`-- vite.config.ts          Vite, PWA and SEO configuration
 ```
 
----
+## Local development
 
-## 5. Roles & access control
+Requirements:
 
-Auth uses a short-lived **JWT access token** (Bearer header) plus an httpOnly
-**refresh-token cookie**. Guarding is enforced twice: **client-side** (route
-guards + conditional UI) and **server-side** (`requireAuth`, `requireRole`,
-ownership/IDOR checks).
+- Node.js 20 or newer
+- npm
+- MongoDB running locally or MongoDB Atlas
 
-- `requireAuth` — validates the Bearer token, attaches `req.userId`.
-- `requireRole(...)` — role gate.
-- Ownership checks — e.g. appointments only by the user or the assigned professional.
-- Route guards (`src/router/guards.tsx`): `LandingRoute`, `RoleRoute`, `OnboardingRoute`.
-
----
-
-## 6. Feature inventory
-
-### Public (no login)
-Landing page, How it works, Safety notice, Emergency contacts, Contact/support,
-browse professionals (search, provider type, city, specialisations, weekly
-availability + slot-aware booking dialog), resource library.
-
-### User dashboard & onboarding (`/app`, `/onboarding`)
-- Onboarding wizard: consent → preferences → quick assessment (with safety flag).
-- **Check-in** — daily mood, contributing factors, free note, wellbeing trend.
-- **Appointments** — request, upcoming/past, reschedule/cancel, type-aware join.
-- **Messages** — secure conversations, unread counts, mark read, report.
-- **Community** — groups, join/leave, posts with reactions, replies, report.
-- Notifications feed, profile & settings, resources, help pages.
-
-### Professional workspace (`/professional`)
-Profile & offering, document upload for verification, submit for verification,
-dashboard, appointment state machine, least-privilege client list/detail,
-follow-ups, messages.
-
-### Admin (`/admin`)
-Dashboard counts, users, professionals & verification queue (document review),
-community report moderation, resource management, safeguarding case workflow,
-audit logs, analytics.
-
----
-
-## 7. API reference
-
-Base URL locally: `http://localhost:4000/api/v1`.
-
-### Auth (`/auth`)
-| Method / path | Notes |
-| --- | --- |
-| `POST /register` | Creates user (+ `Professional` draft for `PROFESSIONAL`) · rate-limited |
-| `POST /login` | Sets refresh cookie, returns access token + user · rate-limited |
-| `POST /refresh` | New access token from cookie |
-| `POST /logout` | Clears refresh cookie |
-| `GET /me` | Current user |
-
-### Users (`/users`)
-`PATCH /me` · `POST /onboarding/consent|preferences|assessment` · `GET /onboarding/status` · `POST /check-ins` · `GET /check-ins` · `GET /wellbeing/trend`
-
-### Professionals — public (`/professionals`)
-`GET /` (search/filter/paginate, verified only) · `GET /cities` · `GET /:id` · `GET /:id/availability`
-
-### Professional self-service (`/professional`)
-`GET /me` · `PATCH /me` · `POST /me/submit` · `POST /me/documents` · `DELETE /me/documents/:docId` · `GET /dashboard` · `GET /clients` · `GET /clients/:id`
-
-### Matching (`/matching`)
-`GET /recommendations`
-
-### Appointments (`/appointments`)
-`GET /` · `GET /upcoming` · `POST /` · `PATCH /:id` · `PATCH /:id/status` · `DELETE /:id`
-Transitions are enforced server-side (terminal states are immutable); the other party is notified on every change.
-
-### Conversations (`/conversations`)
-`GET /` · `POST /` · `GET /:id` · `GET /:id/messages` · `POST /:id/messages` · `PATCH /:id/read` · `POST /:id/report`
-
-### Resources (`/resources`)
-`GET /` · `GET /featured` · `GET /:slug` · `GET /categories`
-
-### Community (`/community`)
-`GET /groups` · `GET /groups/mine` · `GET /groups/:id` · `GET|POST /groups/:id/posts` · `POST /posts/:id/comments` · `POST /posts/:id/reactions` · `POST /groups/:id/join|leave` · `POST /posts/:id/report`
-
-### Notifications (`/notifications`)
-`GET /` · `PATCH /:id/read` · `PATCH /read-all`
-
-### Follow-ups (`/follow-ups`) · `GET /` · `PATCH /:id/complete`
-
-### Emergency (`/emergency`) · `GET /contacts`
-
-### Admin (`/admin`)
-`GET /dashboard` · `GET /users` · `PATCH /users/:id/status` · `GET /professionals` · `GET /professionals/pending` · `PATCH /professionals/:id/verification` · `GET /safeguarding` · `PATCH /safeguarding/:id` · `GET|POST /resources` · `PATCH|DELETE /resources/:id` · `GET /community/reports` · `PATCH /community/posts/:id/moderate` · `GET /analytics` · `GET /audit-logs`
-
-### Documents & health
-- `GET /documents/:fileName` — stream an uploaded verification document (authenticated).
-- `GET /health` and `GET /api/v1/health` — service + database status (used by Render).
-
----
-
-## 8. Data model (`server/src/models/`)
-
-| Collection | Key contents |
-| --- | --- |
-| `User` | role, profile, onboarding state, notification settings |
-| `Professional` | public profile, `availability[]`, `documents[]`, `verification`, `reviews` |
-| `Appointment` | user↔professional, date/endDate, type, status, joinToken, cancellation |
-| `Conversation` / `Message` | participants, unread map, message kinds, report flag |
-| `CheckIn` | mood, factors[], note, createdAt |
-| `CommunityGroup` / `CommunityPost` | membership, counts, reactions, comments, report/moderate flags |
-| `Resource` | articles with categories, language, review/publish state |
-| `Notification` | per-user feed with deep links |
-| `FollowUp` | professional↔user follow-ups, dueAt, status |
-| `Assessment` | onboarding assessment + safety flags |
-| `SafeguardingCase` | admin case workflow |
-| `AuditLog` | verification & moderation trail |
-
----
-
-## 9. Privacy & security notes
-
-- Passwords hashed with `bcryptjs`; access tokens short-lived, refresh token in an httpOnly cookie.
-- Server-side authorisation on every sensitive route (role + ownership/IDOR guards).
-- Professional access to client data follows least privilege — summaries first.
-- Check-ins are private to the user and their supporting professionals.
-- Uploads are size/mime validated, stored on disk outside the public static root
-  and streamed only through the authenticated documents route.
-- Security headers (`nosniff`, frame deny, referrer policy, HSTS in production)
-  and rate limiting on authentication endpoints.
-- No real SMS/email delivery — audio/video links are coordinated inside secure messages.
-
----
-
-## 9b. Data model note / limitations
-
-- **Ephemeral uploads on Render:** the free Render plan has an ephemeral
-  filesystem, so verification uploads are lost on redeploy/restart. Attach a
-  Render disk (paid) or move uploads to object storage (S3/Cloudinary) for
-  production.
-- **Cross-site cookies:** when frontend (Vercel) and API (Render) are on
-  different sites, the refresh cookie must be `SameSite=None; Secure=true`
-  (see `COOKIE_SAME_SITE` / `COOKIE_SECURE` below).
-
----
-
-## 10. Getting started (local)
-
-Requirements: **Node ≥ 20**, MongoDB (local or Atlas).
-
-```bash
-# 1. Backend
-cd server
-cp .env.example .env          # then edit .env
-npm install
-npm run seed                  # first run only; seed:reset to drop & reseed
-npm run dev                   # http://localhost:4000
-
-# 2. Frontend (new terminal, repo root)
-npm install
-cp .env.example .env          # optional; leave VITE_API_BASE_URL empty for the proxy
-npm run dev                   # http://localhost:5173
-```
-
-The Vite dev server proxies `/api` and `/uploads` to `http://localhost:4000`, so
-the two dev servers work together without CORS configuration.
-
----
-
-## 10b. Environment variables
-
-### Frontend (`.env` — build-time, `VITE_` prefixed only)
-
-| Variable | Example | Purpose |
-| --- | --- | --- |
-| `VITE_API_BASE_URL` | `https://nsangiza-hub.onrender.com/api/v1` | API base. Production builds default to the Render API. |
-| `VITE_SITE_URL` | `https://nsangizahub.vercel.app` | Public origin for canonical URLs, OG tags and `sitemap.xml`. |
-
-### Backend (`server/.env`)
-| Variable | Example | Notes |
-| --- | --- | --- |
-| `NODE_ENV` | `production` | `production` enables strict env validation + HSTS. |
-| `PORT` | `4000` | Render injects this automatically. |
-| `MONGODB_URI` | `mongodb+srv://…/nsangiza_hub?retryWrites=true&w=majority` | **Required in production.** Include the database name. |
-| `JWT_ACCESS_SECRET` | *(random, ≥ 32 chars)* | **Required in production.** |
-| `JWT_REFRESH_SECRET` | *(random, ≥ 32 chars)* | **Required in production.** |
-| `JWT_ACCESS_EXPIRES_IN` | `15m` | Access-token lifetime. |
-| `JWT_REFRESH_EXPIRES_IN` | `30d` | Refresh-token lifetime. |
-| `CLIENT_ORIGIN` | `https://nsangizahub.vercel.app` | Comma-separated CORS allowlist. |
-| `COOKIE_SAME_SITE` | `none` | `none` for cross-site (Vercel↔Render); `lax` for local. |
-| `COOKIE_SECURE` | `true` | `true` whenever `COOKIE_SAME_SITE=none`. |
-| `COOKIE_DOMAIN` | *(optional)* | e.g. `.your-domain.com` to share the cookie across subdomains. |
-
----
-
-## 10c. Seeding
+### 1. Start the API
 
 ```bash
 cd server
-npm run seed         # insert demo data (skips if already seeded)
-npm run seed:reset   # DROP the seed collections, then re-insert
+cp .env.example .env
+npm install
+npm run seed
+npm run dev
 ```
 
-The seed script uses `MONGODB_URI` from `server/.env`, so to seed MongoDB Atlas
-just point `MONGODB_URI` at your Atlas cluster and run `npm run seed:reset`.
+The API runs at `http://localhost:4000`.
 
-> Some networks block DNS **SRV** lookups. If `mongodb+srv://…` fails with
-> `querySrv ECONNREFUSED`, use the direct shard-list connection string instead
-> (`mongodb://user:pass@shard-00-00…:27017,shard-00-01…:27017,shard-00-02…:27017/db?ssl=true&replicaSet=…&authSource=admin`).
+To erase and rebuild the controlled demo database collections:
 
----
+```bash
+npm run seed:reset
+```
 
-## 11. Deployment
+Demo seed identities are fictional and must not be used in production.
 
-Three pieces: **MongoDB Atlas** (database) → **Render** (API) → **Vercel**
-(frontend). Deploy in that order and wire the URLs together at the end.
+### 2. Start the frontend
 
-### 11.1 MongoDB Atlas
-1. Create a free cluster and a database user.
-2. Add a network access rule (Render's egress IPs, or `0.0.0.0/0` to start).
-3. Copy the connection string and **add the database name**:
-   `mongodb+srv://USER:PASS@cluster0.xxxxx.mongodb.net/nsangiza_hub?retryWrites=true&w=majority`
-4. Seed from your machine: set `server/.env` `MONGODB_URI` to that string and run
-   `npm run seed:reset`.
+In a second terminal:
 
-### 11.2 Render (API)
-- **Blueprint:** create a new Blueprint from this repo — `render.yaml` provisions
-  the service (`rootDir: server`, build `npm install && npm run build`, start
-  `npm run start`, health check `/health`).
-- **Or manually:** Web Service → root directory `server` → build
-  `npm install && npm run build` → start `npm run start` → health check `/health`.
-- Set environment variables:
-  - `NODE_ENV=production`
-  - `MONGODB_URI=<Atlas string with /nsangiza_hub>`
-  - `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` (long random strings)
-  - `CLIENT_ORIGIN=https://nsangizahub.vercel.app` (add custom domains too, comma-separated)
-  - `COOKIE_SAME_SITE=none`, `COOKIE_SECURE=true`
-- The live API is `https://nsangiza-hub.onrender.com` (health: `/health`).
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
 
-### 11.3 Vercel (frontend)
-- Import this repository. Vercel auto-detects Vite; `vercel.json` sets the build,
-  the SPA rewrite and cache headers.
-- Set environment variables (optional — production builds default to them):
-  - `VITE_API_BASE_URL=https://nsangiza-hub.onrender.com/api/v1`
-  - `VITE_SITE_URL=https://nsangizahub.vercel.app`
-- Deploy. The live frontend is `https://nsangizahub.vercel.app`.
-- Ensure Render's `CLIENT_ORIGIN` includes the Vercel domain (built into the
-  server as a trusted origin, so browser logins work out of the box).
+The frontend runs at `http://localhost:5173`.
 
----
+Vite proxies `/api` and `/uploads` to `http://localhost:4000` during local
+development.
 
-## 12. Demo accounts
+## Environment variables
 
-Password for all demo accounts: `Nsangiza@2026`.
+### Frontend
 
-| Role | Email |
+Copy `.env.example` to `.env` at the repository root.
+
+| Variable | Local default | Purpose |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | Empty; Vite proxy is used | API origin. Leave empty locally or set a full `/api/v1` base URL |
+| `VITE_SITE_URL` | `https://nsangizahub.vercel.app` | Canonical URL and SEO metadata origin |
+
+Only `VITE_` variables are exposed to browser code.
+
+### Backend
+
+Copy `server/.env.example` to `server/.env`.
+
+| Variable | Purpose |
 | --- | --- |
-| User | `demo@nsangiza.rw` |
-| Professional | `prof@nsangiza.rw` |
-| Admin | `admin@nsangiza.rw` |
-| Moderator | `moderator@nsangiza.rw` |
-| Supervisor | `supervisor@nsangiza.rw` |
+| `NODE_ENV` | `development`, `test` or `production` |
+| `PORT` | API port; defaults to `4000` |
+| `MONGODB_URI` | MongoDB connection string |
+| `MONGODB_DB_NAME` | Optional database-name override |
+| `JWT_ACCESS_SECRET` | Secret used to sign access tokens |
+| `JWT_REFRESH_SECRET` | Secret used to sign refresh tokens |
+| `JWT_ACCESS_EXPIRES_IN` | Access-token lifetime, for example `15m` |
+| `JWT_REFRESH_EXPIRES_IN` | Refresh-token lifetime, for example `30d` |
+| `CLIENT_ORIGIN` | Comma-separated CORS origin allowlist |
+| `COOKIE_SAME_SITE` | Cookie SameSite policy; use `lax` locally |
+| `COOKIE_SECURE` | Set to `true` for HTTPS cross-site cookies |
+| `COOKIE_DOMAIN` | Optional shared-cookie domain |
+| `LIVEKIT_URL` | LiveKit secure WebSocket URL |
+| `LIVEKIT_API_KEY` | LiveKit server API key |
+| `LIVEKIT_API_SECRET` | LiveKit server API secret |
+| `RESEND_API_KEY` | Resend API key for password-reset email |
+| `PASSWORD_RESET_FROM` | Verified sender address used by Resend |
+| `PUBLIC_APP_URL` | Public frontend origin used for reset links |
 
----
+LiveKit and password-reset features remain unavailable until their credentials
+are configured.
 
-## 13. Scripts
+## Authentication and authorization
 
-**Frontend** (`/`)
+The API uses a short-lived JWT access token and an httpOnly refresh cookie.
+The frontend sends the access token using
+`Authorization: Bearer <token>` and refreshes it through
+`/api/v1/auth/refresh`.
+
+Authorization is enforced on both the frontend and backend:
+
+- `requireAuth` validates the access token
+- `requireRole(...)` enforces role access
+- Appointment and conversation handlers verify participant ownership
+- Professional and business consultation records remain private
+- Mental-health documents and call notes are restricted to authorised users
+- Administrative and safeguarding actions are audit logged
+
+Role routes:
+
+| Role | Area |
+| --- | --- |
+| `USER` | `/app/*` |
+| `PROFESSIONAL` | `/professional/*` |
+| `ADMIN` / `SUPER_ADMIN` / `MODERATOR` / `SUPERVISOR` | `/admin/*` |
+
+## API overview
+
+The API base path is `/api/v1`.
+
+| Area | Main endpoints |
+| --- | --- |
+| Auth | Register, login, refresh, logout, password reset and current user |
+| Users | Profile, onboarding, check-ins and wellbeing trends |
+| Professionals | Public directories, profile details, availability and cities |
+| Professional self-service | Profile, verification, appointments, clients and follow-ups |
+| Matching | Service-category recommendations |
+| Appointments | Request, list, reschedule, status changes and cancel |
+| Conversations | Private messages, read state, reporting and LiveKit call tokens |
+| Call notes | Private notes for eligible audio and video consultations |
+| Resources | Mental-health and business educational content |
+| Seminars | Seminar discovery, registration and administrative management |
+| Books | Psychology and business learning materials |
+| Payments | Provider-ready payment records and transaction history |
+| Notifications | List, read and delete notifications |
+| Emergency | Public emergency contact data |
+| Documents | Authenticated verification-document delivery |
+| Admin | Users, professionals, verification, safeguarding, resources, seminars, payments, analytics, audit logs and system status |
+
+Health endpoints:
+
+- `GET /health`
+- `GET /api/v1/health`
+
+Both report service and database status.
+
+## Demo accounts
+
+Run `npm run seed` or `npm run seed:reset` from `server/`, then sign in with:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| User | `demo@nsangiza.rw` | `Nsangiza@2026` |
+| Professional | `prof@nsangiza.rw` | `Nsangiza@2026` |
+| Administrator | `admin@nsangiza.rw` | `Nsangiza@2026` |
+| Moderator | `moderator@nsangiza.rw` | `Nsangiza@2026` |
+| Supervisor | `supervisor@nsangiza.rw` | `Nsangiza@2026` |
+
+Demo accounts are fictional and are for development only.
+
+## Scripts
+
+### Frontend
+
+Run at the repository root:
+
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Vite dev server (proxies `/api` + `/uploads`) |
-| `npm run build` | Type-check + production build (also writes `sitemap.xml`/`robots.txt`) |
-| `npm run lint` | Oxlint |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Type-check and build the PWA |
+| `npm run lint` | Run Oxlint |
 | `npm run preview` | Preview the production build |
 
-**Backend** (`/server`)
+### Backend
+
+Run in `server/`:
+
 | Command | Description |
 | --- | --- |
-| `npm run dev` | `tsx watch src/index.ts` |
-| `npm run build` | `tsc` → `dist/` |
-| `npm run start` | `node dist/index.js` |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run seed` / `seed:reset` | Insert / reset demo data |
+| `npm run dev` | Start the API with `tsx watch` |
+| `npm run build` | Compile TypeScript to `dist/` |
+| `npm run start` | Run the compiled API |
+| `npm run typecheck` | Type-check without emitting output |
+| `npm run seed` | Insert or update controlled demo data |
+| `npm run seed:reset` | Drop seed collections and reseed demo data |
+
+## Deployment
+
+### MongoDB Atlas
+
+1. Create a cluster and database user.
+2. Allow the deployment provider network addresses.
+3. Include the database name in the connection string.
+4. Use the seed process only in controlled development environments.
+
+### Render
+
+`render.yaml` defines the API service:
+
+- Root directory: `server`
+- Build: `npm install && npm run build`
+- Start: `npm run start`
+- Health check: `/health`
+
+Set MongoDB, JWT, LiveKit and Resend variables in the Render dashboard.
+
+### Vercel
+
+`vercel.json` defines the Vite build and SPA rewrite.
+
+| Variable | Example |
+| --- | --- |
+| `VITE_API_BASE_URL` | `https://nsangiza-hub.onrender.com/api/v1` |
+| `VITE_SITE_URL` | `https://nsangizahub.vercel.app` |
+
+Ensure `CLIENT_ORIGIN` on the API includes every deployed frontend origin.
+
+## Security and privacy
+
+- Passwords are hashed with bcrypt
+- Access and refresh tokens use separate secrets
+- Refresh tokens are stored in httpOnly cookies
+- Sensitive API routes enforce role and ownership checks
+- Mental-health assessments and call notes remain private
+- Verification documents are served only through the authenticated document route
+- Security headers, CORS allowlisting and authentication rate limits are enabled
+- Retention, deletion and safeguarding procedures must be reviewed before
+  production handling of real sensitive data
+
+## Production configuration required
+
+- Live MongoDB production credentials
+- Long-lived secret values for access and refresh tokens
+- LiveKit credentials for audio and video consultations
+- Resend credentials for password reset email
+- A verified payment provider and provider credentials
+- A real payment confirmation and refund workflow
+- Persistent verification-document storage
+- Clinically, legally and ethically reviewed emergency and safeguarding
+  procedures
+- Verified professional and business-advisor qualification requirements
+
+## Scope rule
+
+Only features that directly support Psychological Support & Mental Health or
+Business Counselling & Development should remain in the product. Seminars,
+books, educational resources, professional communication, appointments,
+payments and administrative controls support this scope and should remain.
+
+Generic social networking, unrelated marketplace categories and unrelated
+services should not be presented as part of Nsangiza Hub.
+
+## Verification status
+
+The following checks have been executed in the current environment:
+
+- Frontend production build: passed
+- Backend production build: passed
+- Frontend unit tests: passed
+- Backend unit tests: passed
+- LiveKit call-window unit tests: passed
+- Verification-document signature unit tests: passed
+- Production seed guard: enabled for `NODE_ENV=production`
+- Community/social routes and seed models: removed from active navigation and seed data
+- Deployed DNS and database-backed smoke tests: not executable from this environment
+  because external DNS could not resolve and no local MongoDB executable was available
+
+Database-backed registration, login, appointments, verification, seminars,
+payment history, file access and administrator workflows require a running
+MongoDB instance and credentials. LiveKit, Resend and a payment provider also
+require deployed credentials before they can be considered live integrations.
+
+An isolated database integration suite is available at
+`server/src/__tests__/integration.test.ts`. Set `TEST_MONGODB_URI` to a dedicated
+test database and run `npm run test:integration` from `server/`. The suite drops
+only the test database and must never be pointed at production.

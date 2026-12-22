@@ -15,7 +15,7 @@ export default function AdminDashboard() {
 
   return (
     <div>
-      <PageHeader title="Platform overview" description="Monthly health of the Nsangiza Hub community." />
+      <PageHeader title="Platform overview" description="Monthly platform activity for psychological support and business counselling." />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         <StatCard label="Total users" value={stats.totalUsers} hint={`${stats.activeUsers} active this month`} icon={<UsersRound className="h-4 w-4 text-hub-primary" />} />
@@ -23,8 +23,6 @@ export default function AdminDashboard() {
         <StatCard label="Appointments" value={stats.appointmentsTotal} hint={`${stats.sessionsCompleted} completed`} icon={<ShieldCheck className="h-4 w-4 text-hub-secondary" />} />
         <StatCard label="Open cases" value={stats.safeguardingOpen} hint="requiring attention" icon={<MessageSquareWarning className="h-4 w-4 text-hub-danger" />} />
         <StatCard label="Resources" value={stats.resourcesPublished} hint="published articles" icon={<BookOpen className="h-4 w-4 text-hub-info" />} />
-        <StatCard label="Groups" value={stats.communityGroups} hint="active spaces" icon={<UsersRound className="h-4 w-4 text-hub-primary" />} />
-        <StatCard label="Reports" value={stats.reportedPosts} hint="unresolved posts" icon={<MessageSquareWarning className="h-4 w-4 text-hub-warning" />} />
         <StatCard label="Completion" value={`${charts.appointmentCompletion.length ? charts.appointmentCompletion[0].value : 0}%`} hint="top appointment outcome" icon={<ShieldCheck className="h-4 w-4 text-hub-success" />} />
       </div>
 
@@ -96,8 +94,8 @@ export default function AdminDashboard() {
 
       <div className="mt-6 flex flex-wrap gap-2">
         <Link to="/admin/professionals"><Button variant="outline" size="sm">Review pending applications</Button></Link>
+        <Link to="/admin/seminars"><Button variant="outline" size="sm">Create a seminar</Button></Link>
         <Link to="/admin/safeguarding"><Button variant="outline" size="sm">Open safeguarding cases</Button></Link>
-        <Link to="/admin/community"><Button variant="outline" size="sm">Community reports</Button></Link>
       </div>
     </div>
   )

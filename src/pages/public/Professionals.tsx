@@ -17,9 +17,10 @@ const SORTS = [
   { value: 'price-high', label: 'Price: high to low' },
 ]
 
-export default function Professionals() {
+export default function Professionals({ service }: { service?: 'psychology' | 'business' } = {}) {
   const [q, setQ] = useState('')
   const [specialization, setSpecialization] = useState('all')
+  const [category, setCategory] = useState('all')
   const [city, setCity] = useState('all')
   const [language, setLanguage] = useState('all')
   const [sort, setSort] = useState('recommended')
@@ -34,6 +35,8 @@ export default function Professionals() {
     language: language === 'all' ? undefined : language,
     sort,
     pageSize,
+    type: service,
+    category: service === 'business' && category !== 'all' ? category : undefined,
   })
 
   const providers = data?.data ?? []
@@ -42,8 +45,10 @@ export default function Professionals() {
   return (
     <div className="container-hub py-10">
       <PageHeader
-        title="Find support"
-        description="Browse verified psychological, counselling and wellbeing professionals across Rwanda."
+        title={service === 'business' ? 'Find a business advisor' : service === 'psychology' ? 'Find psychological support' : 'Find a verified professional'}
+        description={service === 'business'
+          ? 'Browse business advisors for marketing, start-ups, growth and management.'
+          : 'Browse verified psychologists, counsellors and mental-health professionals across Rwanda.'}
       />
 
       <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-soft sm:grid-cols-2 lg:grid-cols-6">
@@ -58,6 +63,17 @@ export default function Professionals() {
             {SUPPORT_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
           </SelectContent>
         </Select>
+        {service === 'business' ? (
+          <Select value={category} onValueChange={setCategory}>
+            <SelectTrigger><SelectValue placeholder="Business category" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All business categories</SelectItem>
+              {['Marketing', 'Start-up', 'Business Development', 'Business Management'].map((item) => (
+                <SelectItem key={item} value={item}>{item}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : null}
         <Select value={city} onValueChange={setCity}>
           <SelectTrigger><SelectValue placeholder="City" /></SelectTrigger>
           <SelectContent>

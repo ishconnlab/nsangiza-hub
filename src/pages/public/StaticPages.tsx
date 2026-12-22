@@ -19,7 +19,7 @@ function StaticShell({ title, children }: { title: string; children: ReactNode }
 
 export function Safety() {
   return (
-    <StaticShell title="Community safety">
+    <StaticShell title="Platform safety">
       <div className="space-y-5 text-hub-muted">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft">
           <h2 className="flex items-center gap-2 font-semibold text-hub-text"><Siren className="h-5 w-5 text-hub-info" />Reaching out in a crisis</h2>
@@ -33,15 +33,15 @@ export function Safety() {
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm">
             <li>Professionals are identity-checked and verified before they can accept bookings.</li>
             <li>All messages and sessions happen inside the platform so they stay encrypted and audited.</li>
-            <li>Community groups are moderated, and any report is reviewed by a human moderator.</li>
+            <li>Private conversations and safeguarding concerns are reviewed only by authorised staff.</li>
             <li>We never share your conversations, check-ins or personal data — ever.</li>
           </ul>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft">
           <h2 className="font-semibold text-hub-text">Reporting a concern</h2>
           <p className="mt-2 text-sm">
-            You can report a post or a conversation from within the app — it stays completely private and the
-            moderator only sees what's needed to act. For anything urgent, contact our support team and our
+            You can report a concern or a conversation from within the app — it stays restricted and only
+            authorised reviewers see what's needed to act. For anything urgent, contact our support team and our
             safeguarding reviewers will respond with care.
           </p>
         </div>
@@ -151,7 +151,7 @@ export function Privacy() {
         <p className="font-semibold text-hub-text">The short, honest version</p>
         <ul className="list-disc space-y-2 pl-5">
           <li>We store only what's needed to provide safe support: your account details, preferences, self check-ins and session history.</li>
-          <li>Your conversations with professionals and community posts are private and never sold or shared.</li>
+          <li>Your conversations with professionals are private and never sold or shared.</li>
           <li>You can request a copy or deletion of your data at any time by writing to support@nsangiza.rw.</li>
           <li>We use security measures including encryption in transit and restricted access to personal information.</li>
           <li>We never publish your information or use it for advertising.</li>

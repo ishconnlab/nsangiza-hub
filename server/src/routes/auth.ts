@@ -52,7 +52,7 @@ function hashResetToken(token: string) {
 }
 
 function escapeHtml(value: string) {
-  return value.replace(/[&<>\"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' })[char]!)
+  return value.replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char]! )
 }
 
 async function sendPasswordResetEmail(to: string, displayName: string, resetUrl: string) {
@@ -257,7 +257,16 @@ router.post(
 
 router.post(
   '/logout',
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
+    const token = req.cookies?.nh_refresh
+    if (token) {
+      try {
+        const payload = verifyRefreshToken(token)
+        if (payload.sub) await User.updateOne({ _id: payload.sub }, { $inc: { authVersion: 1 } })
+      } catch {
+        // Invalid or expired refresh tokens are already unusable; still clear the cookie.
+      }
+    }
     res.clearCookie(REFRESH_COOKIE, {
       path: '/api/v1/auth',
       sameSite: env.cookieSameSite,

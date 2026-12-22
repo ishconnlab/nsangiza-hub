@@ -29,7 +29,6 @@ const userSchema = new Schema(
     },
     onPreferences: {
       type: {
-        communityPreference: { type: String, default: 'Mixed' },
         genderPreference: { type: String, default: 'No preference' },
         supportTopics: { type: [String], default: [] },
       },
@@ -50,7 +49,6 @@ const userSchema = new Schema(
         appointmentReminders: { type: Boolean, default: true },
         messages: { type: Boolean, default: true },
         followUps: { type: Boolean, default: true },
-        community: { type: Boolean, default: false },
         system: { type: Boolean, default: true },
       },
       default: () => ({}),

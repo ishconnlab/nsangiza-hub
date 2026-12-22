@@ -9,8 +9,10 @@ import Professional from '../models/Professional'
 import User from '../models/User'
 import Notification from '../models/Notification'
 import Appointment from '../models/Appointment'
+import Payment from '../models/Payment'
 import { AccessToken } from 'livekit-server-sdk'
 import { env } from '../config/env'
+import { callWindowStatus } from '../lib/callWindow'
 
 const router = Router()
 router.use(requireAuth)
@@ -29,12 +31,20 @@ async function accessibleConversation(id: string, userId: string) {
   if (!professionalUserId || clientId === professionalUserId || !ids.includes(clientId) || !ids.includes(professionalUserId) || ids.includes(userId) === false) {
     throw ApiError.forbidden('This conversation does not match its assigned participants.')
   }
-  const appointment = await Appointment.exists({
+  const appointment = await Appointment.findOne({
     user: conversation.user,
     professional: conversation.professional,
+    payment: { $exists: true },
     status: { $in: ['requested', 'confirmed', 'rescheduled', 'completed'] },
+  }).select('payment').lean()
+  const paid = appointment && await Payment.exists({
+    _id: appointment.payment,
+    user: conversation.user,
+    serviceType: 'professional',
+    serviceId: conversation.professional,
+    status: 'paid',
   })
-  if (!appointment) throw ApiError.forbidden('An appointment is required to access this conversation.')
+  if (!paid) throw ApiError.forbidden('Please pay first to continue / Nyamuneka wishyure mbere yo gukomeza.')
   return conversation
 }
 
@@ -85,9 +95,18 @@ router.get(
     const eligibleAppointments = await Appointment.find({
       professional: actor.role === 'PROFESSIONAL' ? (await Professional.findOne({ user: req.userId }).select('_id').lean())?._id : undefined,
       user: actor.role === 'USER' ? req.userId : undefined,
+      payment: { $exists: true },
       status: { $in: ['requested', 'confirmed', 'rescheduled', 'completed'] },
-    }).select('user professional').lean()
-    const eligiblePairs = new Set(eligibleAppointments.map((a) => `${String(a.user)}:${String(a.professional)}`))
+    }).select('user professional payment').lean()
+    const eligiblePaymentIds = eligibleAppointments.map((a) => a.payment).filter(Boolean)
+    const paidPayments = await Payment.find({ _id: { $in: eligiblePaymentIds }, status: 'paid' }).select('_id user serviceType serviceId').lean()
+    const paidPaymentById = new Map(paidPayments.map((p) => [String(p._id), p]))
+    const eligiblePairs = new Set(eligibleAppointments
+      .filter((a) => {
+        const payment = paidPaymentById.get(String(a.payment))
+        return Boolean(payment && String(payment.user) === String(a.user) && payment.serviceType === 'professional' && String(payment.serviceId) === String(a.professional))
+      })
+      .map((a) => `${String(a.user)}:${String(a.professional)}`))
     const conversations = candidates.filter((c) => {
       if (!c.user || !c.professional || c.participants.length !== 2) return false
       const clientId = String(c.user)
@@ -145,11 +164,19 @@ router.post(
     if (!professional || !professional.user || professional.active === false || professional.verification.status !== 'Approved') {
       throw ApiError.notFound('Professional not found.')
     }
-    const appointment = await Appointment.exists({
+    const appointment = await Appointment.findOne({
       user: me._id, professional: professional._id,
+      payment: { $exists: true },
       status: { $in: ['requested', 'confirmed', 'rescheduled', 'completed'] },
+    }).select('payment').lean()
+    const paid = appointment && await Payment.exists({
+      _id: appointment.payment,
+      user: me._id,
+      serviceType: 'professional',
+      serviceId: professional._id,
+      status: 'paid',
     })
-    if (!appointment) throw ApiError.forbidden('Request an appointment before messaging this professional.')
+    if (!paid) throw ApiError.forbidden('Please pay first to continue / Nyamuneka wishyure mbere yo gukomeza.')
     const conversation = await openDirectConversation(String(me._id), me.displayName ?? 'Client', professional)
     res.status(201).json(ok({ conversation: { id: String(conversation._id) } }, 'Conversation ready.'))
   }),
@@ -194,10 +221,20 @@ router.post(
     const appointment = await Appointment.findById(req.params.appointmentId).lean()
     if (!appointment) throw ApiError.notFound('Appointment not found.')
     if (appointment.status !== 'confirmed') throw ApiError.badRequest('Only confirmed sessions can be started.')
+    const paid = appointment.payment && await Payment.exists({
+      _id: appointment.payment,
+      user: appointment.user,
+      serviceType: 'professional',
+      serviceId: appointment.professional,
+      status: 'paid',
+    })
+    if (!paid) throw ApiError.forbidden('Please pay first to continue / Nyamuneka wishyure mbere yo gukomeza.')
     const start = new Date(appointment.date).getTime()
     const end = appointment.endDate ? new Date(appointment.endDate).getTime() : start + (appointment.durationMin ?? 45) * 60_000
     const now = Date.now()
-    if (now > end + 15 * 60_000) throw ApiError.badRequest('This session has ended.')
+    const windowStatus = callWindowStatus(start, end, now)
+    if (windowStatus === 'too-early') throw ApiError.badRequest('This session is not available yet.')
+    if (windowStatus === 'ended') throw ApiError.badRequest('This session has ended.')
 
     const profile = await Professional.findById(appointment.professional).lean()
     if (!profile?.user) throw ApiError.notFound('The assigned professional is unavailable.')

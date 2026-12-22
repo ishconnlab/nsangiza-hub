@@ -12,6 +12,7 @@ import AuditLog from '../models/AuditLog'
 import Notification from '../models/Notification'
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
+import { hasAllowedDocumentSignature } from '../lib/fileValidation'
 
 const router = Router()
 router.use(requireAuth)
@@ -32,6 +33,10 @@ router.get(
 
 const profileSchema = z.object({
   name: z.string().min(2).max(80).optional(),
+  type: z.enum(['psychology', 'business']).optional(),
+  category: z.string().max(80).optional(),
+  center: z.string().max(160).optional(),
+  contact: z.string().max(160).optional(),
   providerType: z.string().optional(),
   title: z.string().optional(),
   about: z.string().max(2000).optional(),
@@ -44,7 +49,7 @@ const profileSchema = z.object({
   experience: z.string().optional(),
   qualifications: z.array(z.object({ title: z.string(), institution: z.string(), year: z.number().optional() })).optional(),
   sessionTypes: z.array(z.enum(['Secure chat', 'Audio call', 'Video call', 'In-person'])).optional(),
-  pricePerSession: z.number().optional(),
+  pricePerSession: z.number().int().min(1).optional(),
   availability: z.array(z.object({ day: z.string(), start: z.string(), end: z.string(), enabled: z.boolean().optional() })).optional(),
   documents: z.array(z.object({ label: z.string(), status: z.enum(['pending', 'verified', 'rejected']).optional() })).optional(),
 })
@@ -119,6 +124,10 @@ router.post(
     const buffer = Buffer.from(body.dataUrl.slice(body.dataUrl.indexOf(',') + 1), 'base64')
     if (buffer.length === 0) throw ApiError.badRequest('That file appears to be empty.')
     if (buffer.length > MAX_DOCUMENT_BYTES) throw ApiError.badRequest('File is too large. Maximum size is 5 MB.')
+    const mime = match[1].startsWith('image') ? `image/${match[2]}` : 'application/pdf'
+    if (!hasAllowedDocumentSignature(buffer, mime)) {
+      throw ApiError.badRequest('The uploaded file contents do not match the declared type.')
+    }
 
     const ext = match[1].startsWith('image') ? match[2] : 'pdf'
     const base = (body.fileName

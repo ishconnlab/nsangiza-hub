@@ -47,7 +47,7 @@ function AppointmentCard({ appointment }: { appointment: Appointment }) {
   const start = new Date(appointment.date)
   const end = appointment.endDate ? new Date(appointment.endDate) : new Date(start.getTime() + (appointment.durationMin || 45) * 60_000)
   const beforeStart = now < start.getTime()
-  const joinable = appointment.status === 'confirmed' && now <= end.getTime() + 15 * 60_000
+  const joinable = appointment.paid === true && appointment.status === 'confirmed' && now <= end.getTime() + 15 * 60_000
   async function doCancel() {
     setBusy('cancel')
     try {
@@ -172,6 +172,7 @@ function AppointmentCard({ appointment }: { appointment: Appointment }) {
               <span className="text-hub-muted">{t('appt.type')}</span>
               <span className="font-medium text-hub-text">{appointment.type}</span>
             </div>
+            {!appointment.paid ? <p className="rounded-xl bg-amber-50 px-3 py-2.5 text-sm text-amber-800">Please pay first to continue / Nyamuneka wishyure mbere yo gukomeza.</p> : null}
             <div className="flex items-center justify-between rounded-xl border border-slate-100 px-3 py-2.5">
               <span className="text-hub-muted">{t('appt.sessionId')}</span>
               <span className="font-mono text-xs text-hub-muted">{appointment._id.slice(-8).toUpperCase()}</span>

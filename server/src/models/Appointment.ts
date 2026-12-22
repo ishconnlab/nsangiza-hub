@@ -5,6 +5,7 @@ const appointmentSchema = new Schema(
   {
     user: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     professional: { type: Schema.Types.ObjectId, ref: 'Professional', required: true, index: true },
+    payment: { type: Schema.Types.ObjectId, ref: 'Payment', unique: true, sparse: true },
     professionalName: { type: String, default: '' },
     providerType: { type: String, default: '' },
     date: { type: Date, required: true },

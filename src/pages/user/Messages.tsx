@@ -128,7 +128,10 @@ export default function Messages() {
   const [recording, setRecording] = useState(false)
 
   const base = user?.role === 'PROFESSIONAL' ? '/professional' : '/app'
-  const summaries = conversations.data?.data.conversations ?? []
+  const summaries = useMemo(
+    () => conversations.data?.data.conversations ?? [],
+    [conversations.data?.data.conversations],
+  )
   const active = summaries.find((c) => c.id === conversationId)
   const messages = thread.data?.data.messages ?? []
 

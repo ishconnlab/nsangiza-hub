@@ -14,6 +14,8 @@ export const LANGUAGES: LanguageOption[] = [
 
 const en = {
   'nav.findSupport': 'Find support',
+  'nav.psychologicalSupport': 'Mental-health support',
+  'nav.businessCounselling': 'Business counselling',
   'nav.howItWorks': 'How it works',
   'nav.resources': 'Resources',
   'nav.safety': 'Safety',
@@ -211,6 +213,12 @@ const en = {
 
   // App navigation
   'navApp.home': 'Home',
+  'navApp.psychology': 'Psychology',
+  'navApp.psycholiteracy': 'Psycholiteracy',
+  'navApp.business': 'Business',
+  'navApp.seminars': 'Seminars',
+  'navApp.books': 'Books',
+  'navApp.payments': 'My payments / bookings',
   'navApp.checkIn': 'Check in',
   'navApp.appointments': 'Appointments',
   'navApp.sessions': 'Sessions',
@@ -419,6 +427,8 @@ export type TranslationKey = keyof typeof en
 
 const rw: Partial<Record<TranslationKey, string>> = {
   'nav.findSupport': 'Shaka ubufasha',
+  'nav.psychologicalSupport': 'Ubufasha bwo mu mutwe',
+  'nav.businessCounselling': 'Inama z’ubucuruzi',
   'nav.howItWorks': 'Bikorwa gute',
   'nav.resources': 'Ibikoresho',
   'nav.safety': 'Umutekano',
@@ -613,6 +623,12 @@ const rw: Partial<Record<TranslationKey, string>> = {
   'role.yourSpace': 'Ahantu hawe',
 
   'navApp.home': 'Ahabanza',
+  'navApp.psychology': 'Psychology',
+  'navApp.psycholiteracy': 'Ubumenyi bwa Psychology',
+  'navApp.business': 'Ubucuruzi',
+  'navApp.seminars': 'Amaseminari',
+  'navApp.books': 'Ibitabo',
+  'navApp.payments': 'Kwishyura / Amabwiriza',
   'navApp.checkIn': 'Kwiyisuzuma',
   'navApp.appointments': 'Amabango',
   'navApp.sessions': 'Ibiganiro',
@@ -811,6 +827,8 @@ const rw: Partial<Record<TranslationKey, string>> = {
 
 const fr: Partial<Record<TranslationKey, string>> = {
   'nav.findSupport': 'Trouver du soutien',
+  'nav.psychologicalSupport': 'Soutien psychologique',
+  'nav.businessCounselling': 'Conseil aux entreprises',
   'nav.howItWorks': 'Comment ça marche',
   'nav.resources': 'Ressources',
   'nav.safety': 'Sécurité',
@@ -1006,6 +1024,12 @@ const fr: Partial<Record<TranslationKey, string>> = {
   'role.yourSpace': 'Votre espace',
 
   'navApp.home': 'Accueil',
+  'navApp.psychology': 'Psychologie',
+  'navApp.psycholiteracy': 'Culture psychologique',
+  'navApp.business': 'Entreprise',
+  'navApp.seminars': 'Séminaires',
+  'navApp.books': 'Livres',
+  'navApp.payments': 'Mes paiements / réservations',
   'navApp.checkIn': 'Point',
   'navApp.appointments': 'Rendez-vous',
   'navApp.sessions': 'Séances',

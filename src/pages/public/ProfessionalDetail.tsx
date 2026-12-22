@@ -16,8 +16,8 @@ import { formatDate, formatPrice, initials } from '../../lib/format'
 import { ApiError } from '../../lib/api'
 import { useAuth } from '../../hooks/auth-context'
 import { dashboardPathFor } from '../../router/guards'
-import { useStartConversation } from '../../services/conversations'
 import { useCreateAppointment } from '../../services/appointments'
+import { useStartMarketplacePayment } from '../../services/marketplace'
 import { useProfessionalDetail } from '../../services/professionals'
 
 const SESSION_DURATION_MIN = 45
@@ -45,7 +45,7 @@ export default function ProfessionalDetail() {
   const { isAuthenticated, user } = useAuth()
   const { data, isLoading, isError } = useProfessionalDetail(id ?? '')
   const createMutation = useCreateAppointment()
-  const startConversation = useStartConversation()
+  const startPayment = useStartMarketplacePayment()
 
   const [bookingOpen, setBookingOpen] = useState(false)
   const [date, setDate] = useState('')
@@ -53,6 +53,7 @@ export default function ProfessionalDetail() {
   const [type, setType] = useState<'Secure chat' | 'Audio call' | 'Video call'>('Video call')
   const [notes, setNotes] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [paymentMethod, setPaymentMethod] = useState<'momo' | 'card'>('momo')
 
   const professional = data?.data.professional
   const availableDays = (professional?.availability ?? []).filter((a) => a.enabled)
@@ -86,15 +87,10 @@ export default function ProfessionalDetail() {
     if (requireAuth()) setBookingOpen(true)
   }
 
-  async function startChat() {
-    if (!requireAuth() || !professional) return
-    try {
-      const res = await startConversation.mutateAsync(professional.id)
-      toast.success('Conversation ready.')
-      navigate(`/app/messages/${res.data.conversation.id}`)
-    } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : 'Could not start a conversation.')
-    }
+  function startChat() {
+    if (!requireAuth()) return
+    setType('Secure chat')
+    setBookingOpen(true)
   }
 
   async function book() {
@@ -109,8 +105,19 @@ export default function ProfessionalDetail() {
     }
     setSubmitting(true)
     try {
+      const paymentResponse = await startPayment.mutateAsync({
+        serviceType: 'professional',
+        serviceId: professional.id,
+        method: paymentMethod,
+      })
+      const payment = paymentResponse.data.payment
+      if (payment.status !== 'paid') {
+        toast.error('Please pay first to continue / Nyamuneka wishyure mbere yo gukomeza.')
+        return
+      }
       await createMutation.mutateAsync({
         professionalId: professional.id,
+        paymentId: payment._id,
         date: appointmentDate.toISOString(),
         durationMin: SESSION_DURATION_MIN,
         type,
@@ -176,6 +183,7 @@ export default function ProfessionalDetail() {
 
             <div className="mt-5 flex flex-wrap gap-2">
               {professional.specializations.map((s) => <Badge key={s}>{s}</Badge>)}
+              {professional.type === 'business' && professional.category ? <Badge variant="secondary">{professional.category}</Badge> : null}
             </div>
 
             {professional.about && <p className="mt-5 whitespace-pre-line text-hub-muted">{professional.about}</p>}
@@ -244,6 +252,9 @@ export default function ProfessionalDetail() {
             </p>
             <div className="mt-3 space-y-2 text-sm text-hub-muted">
               <p className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-hub-primary" />{professional.city ?? 'Rwanda'}</p>
+              {professional.center || professional.location ? <p className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-hub-primary" />{professional.center || professional.location}</p> : null}
+              {professional.contact ? <p className="break-all">{professional.contact}</p> : null}
+              {professional.contact ? <p>{professional.contact}</p> : null}
               <p className="flex items-center gap-1.5"><Languages className="h-4 w-4 text-hub-primary" />{professional.languages.join(', ')}</p>
               {professional.availabilityLabel && <p className="flex items-center gap-1.5"><Clock3 className="h-4 w-4 text-hub-primary" />{professional.availabilityLabel}</p>}
             </div>
@@ -254,7 +265,7 @@ export default function ProfessionalDetail() {
               </Button>
               <Button variant="secondary" className="w-full" onClick={startChat}>
                 <MessageCircle className="h-4 w-4" />
-                Message first
+                Chat / Book
               </Button>
             </div>
             <p className="mt-3 text-xs text-slate-400">
@@ -285,10 +296,23 @@ export default function ProfessionalDetail() {
           <DialogHeader>
             <DialogTitle>Book with {professional.name}</DialogTitle>
             <DialogDescription>
-              Choose a time that suits you. The professional will confirm your appointment.
+              Review the session price, choose a payment method, and pay before chat or the session is unlocked.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
+            <div className="rounded-xl bg-hub-primary-light/50 p-4">
+              <p className="text-sm font-semibold text-hub-text">{type} · 45 minutes</p>
+              <p className="mt-1 text-lg font-bold text-hub-primary">{formatPrice(professional.pricePerSession)}</p>
+              <p className="text-xs text-hub-muted">{professional.name} · {professional.center || professional.location || professional.city || 'Rwanda'}</p>
+            </div>
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-medium text-hub-text">Payment method</legend>
+              <div className="grid grid-cols-2 gap-2">
+                <Button type="button" variant={paymentMethod === 'momo' ? 'default' : 'outline'} onClick={() => setPaymentMethod('momo')}>Mobile Money</Button>
+                <Button type="button" variant={paymentMethod === 'card' ? 'default' : 'outline'} onClick={() => setPaymentMethod('card')}>Card</Button>
+              </div>
+              <p className="text-xs text-hub-muted">Payment checkout is not configured yet. Booking and chat stay locked until payment is confirmed.</p>
+            </fieldset>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="book-date">Date</Label>
@@ -340,7 +364,7 @@ export default function ProfessionalDetail() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setBookingOpen(false)}>Cancel</Button>
-            <Button onClick={book} disabled={submitting}>{submitting ? 'Requesting…' : 'Request appointment'}</Button>
+            <Button onClick={book} disabled={submitting}>{submitting ? 'Processing…' : `Pay ${formatPrice(professional.pricePerSession)} and continue`}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

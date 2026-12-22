@@ -16,6 +16,8 @@ export interface ProfessionalFilters {
   language?: string
   city?: string
   providerType?: string
+  type?: 'psychology' | 'business'
+  category?: string
   experience?: string
   sort?: string
   page?: number
@@ -35,6 +37,8 @@ export function useProfessionals(filters: ProfessionalFilters = {}) {
         language: filters.language,
         city: filters.city,
         providerType: filters.providerType,
+        type: filters.type,
+        category: filters.category,
         experience: filters.experience,
         sort: filters.sort,
         page: filters.page,

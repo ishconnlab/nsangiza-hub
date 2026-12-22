@@ -325,7 +325,7 @@ function HomePage() {
               {
                 step: '02',
                 title: 'Match with support',
-                text: 'Explore appropriate professionals, community support or wellbeing resources.',
+                text: 'Explore appropriate professionals and psychological or business learning resources.',
               },
               {
                 step: '03',
@@ -922,7 +922,7 @@ function SafetyPage() {
             {
               icon: ShieldCheck,
               title: 'Appropriate referrals',
-              text: 'Support pathways are designed around professional care, community resources and follow-up.',
+              text: 'Support pathways are designed around professional care, learning resources and follow-up.',
             },
           ].map(({ icon: Icon, title, text }) => (
             <div key={title} className="rounded-2xl border border-slate-200 bg-slate-50 p-5">

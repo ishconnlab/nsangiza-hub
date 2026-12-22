@@ -28,6 +28,7 @@ export const PROFESSIONAL_TYPES = [
   'Peer Support Worker',
   'Social Worker',
   'Psychiatric Nurse',
+  'Business Expert',
 ] as const
 
 export const SUPPORT_CATEGORIES = [
@@ -107,7 +108,6 @@ export const NOTIFICATION_TYPES = [
   'message',
   'follow-up',
   'professional',
-  'community',
   'system',
 ] as const
 

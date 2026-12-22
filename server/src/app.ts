@@ -15,13 +15,14 @@ import matchingRouter from './routes/matching'
 import appointmentsRouter from './routes/appointments'
 import conversationsRouter from './routes/conversations'
 import resourcesRouter from './routes/resources'
-import communityRouter from './routes/community'
 import notificationsRouter from './routes/notifications'
 import followupsRouter from './routes/followups'
 import professionalRouter from './routes/professional'
 import adminRouter from './routes/admin'
 import contactRouter from './routes/contact'
 import documentsRouter from './routes/documents'
+import callNotesRouter from './routes/callNotes'
+import marketplaceRouter from './routes/marketplace'
 
 const app = express()
 
@@ -75,13 +76,14 @@ app.use('/api/v1/professionals', professionalsRouter)
 app.use('/api/v1/matching', matchingRouter)
 app.use('/api/v1/appointments', appointmentsRouter)
 app.use('/api/v1/conversations', conversationsRouter)
+app.use('/api/v1/call-notes', callNotesRouter)
 app.use('/api/v1/resources', resourcesRouter)
-app.use('/api/v1/community', communityRouter)
 app.use('/api/v1/notifications', notificationsRouter)
 app.use('/api/v1/follow-ups', followupsRouter)
 app.use('/api/v1/professional', professionalRouter)
 app.use('/api/v1/admin', adminRouter)
 app.use('/api/v1/documents', documentsRouter)
+app.use('/api/v1/marketplace', marketplaceRouter)
 app.use('/api/v1/emergency', contactRouter)
 
 app.use(notFoundHandler)

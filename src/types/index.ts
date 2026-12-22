@@ -42,7 +42,6 @@ export interface NotificationSettings {
   appointmentReminders: boolean
   messages: boolean
   followUps: boolean
-  community: boolean
   system: boolean
 }
 
@@ -126,11 +125,15 @@ export interface Professional {
   id: string
   userId?: string
   name: string
+  type?: 'psychology' | 'business'
+  category?: string
+  center?: string
+  contact?: string
+  location?: string
   providerType: string
   title?: string
   about?: string
   city?: string
-  location?: string
   languages: Language[]
   specializations: string[]
   supportAreas: string[]
@@ -174,6 +177,7 @@ export interface Appointment {
   _id: string
   user: string
   professional: string
+  payment?: string
   professionalName: string
   providerType?: string
   date: string
@@ -182,10 +186,57 @@ export interface Appointment {
   type: SessionType
   availableSessionTypes?: SessionType[]
   status: AppointmentStatus
+  paid?: boolean
   notes?: string
   joinToken?: string
   cancelledBy?: 'user' | 'professional'
   createdAt?: string
+}
+
+export interface MarketplaceBook {
+  _id: string
+  category: 'business' | 'psychology'
+  title: string
+  author: string
+  description: string
+  coverUrl: string
+  price: number
+  fileUrl?: string
+  samplePages: string[]
+  featured: boolean
+}
+
+export interface MarketplaceSeminar {
+  _id: string
+  title: string
+  topic: string
+  category: 'business' | 'psychology'
+  date: string
+  time: string
+  speaker: string
+  price: number
+  capacity: number
+  seatsAvailable: number
+  joinUrl?: string
+}
+
+export interface MarketplacePayment {
+  _id: string
+  serviceType: 'professional' | 'book' | 'seminar'
+  serviceId: string
+  amount: number
+  method: 'momo' | 'card'
+  status: 'pending' | 'paid' | 'failed'
+  createdAt: string
+}
+
+export interface MarketplaceBooking {
+  _id: string
+  status: 'confirmed' | 'cancelled'
+  createdAt: string
+  seminar?: MarketplaceSeminar | null
+  professional?: { name: string; providerType: string } | null
+  payment?: { amount: number; status: string } | null
 }
 
 export interface ConversationSummary {
@@ -210,43 +261,15 @@ export interface Message {
   createdAt?: string
 }
 
-export interface CommunityGroup {
+export interface CallNote {
   id: string
-  name: string
-  slug: string
-  description: string
-  category: string
-  memberCount: number
-  moderated: boolean
-  rules?: string[]
-}
-
-export interface CommunityPostComment {
-  _id: string
-  authorName?: string
-  body?: string
-  createdAt?: string
-}
-
-export type ReactionKind = 'supportive' | 'thoughtful' | 'grateful'
-
-export interface ReactionSummary {
-  supportive: number
-  thoughtful: number
-  grateful: number
-  my: ReactionKind | null
-}
-
-export interface CommunityPost {
-  id: string
-  authorName?: string
+  appointmentId: string
   body: string
-  reactions?: ReactionSummary
-  commentCount?: number
-  comments?: CommunityPostComment[]
+  date: string
+  type: 'Audio call' | 'Video call'
+  participantName: string
   createdAt: string
-  moderated?: boolean
-  hidden?: boolean
+  updatedAt: string
 }
 
 export interface Resource {
@@ -274,7 +297,7 @@ export interface ResourceDetail extends Resource {
 
 export interface AppNotification {
   id: string
-  type: 'appointment' | 'message' | 'follow-up' | 'professional' | 'community' | 'system'
+  type: 'appointment' | 'message' | 'follow-up' | 'professional' | 'system'
   title: string
   body: string
   link?: string
@@ -375,10 +398,8 @@ export interface AdminDashboard {
     pendingProfessionals: number
     appointmentsTotal: number
     sessionsCompleted: number
-    reportedPosts: number
     safeguardingOpen: number
     resourcesPublished: number
-    communityGroups: number
   }
   series: {
     userGrowth: { month: string; count: number }[]

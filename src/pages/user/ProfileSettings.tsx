@@ -42,7 +42,7 @@ export default function ProfileSettings() {
   const [preferred, setPreferred] = useState('')
   const [ageRange, setAgeRange] = useState('')
   const [communication, setCommunication] = useState('')
-  const [notif, setNotif] = useState({ appointmentReminders: true, messages: true, followUps: true, community: false, system: true })
+  const [notif, setNotif] = useState({ appointmentReminders: true, messages: true, followUps: true, system: true })
   const [privacy, setPrivacy] = useState({
     reduceMotion: false,
     simpleView: false,
@@ -157,7 +157,6 @@ export default function ProfileSettings() {
                 ['appointmentReminders', 'Appointment reminders'],
                 ['messages', 'New messages'],
                 ['followUps', 'Follow-ups'],
-                ['community', 'Community activity'],
                 ['system', 'System updates'],
               ] as const).map(([key, label]) => (
                 <div key={key} className="flex items-center justify-between">

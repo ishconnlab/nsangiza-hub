@@ -295,7 +295,7 @@ export default function Onboarding() {
                   <p className="mt-1 text-sm text-hub-muted">
                     {safetyFlagged
                       ? 'A reviewer may reach out, and you can start chatting, booking, or exploring resources at any time.'
-                      : 'You can now find professionals, book sessions, message your support, and explore community and resources.'}
+                      : 'You can now find professionals, book sessions, message your support, and explore learning resources.'}
                   </p>
                 </div>
               </div>

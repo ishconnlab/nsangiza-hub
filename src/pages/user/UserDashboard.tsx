@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CalendarDays, FileText, MessageCircle, Plus, Smile, UsersRound } from 'lucide-react'
+import { CalendarDays, MessageCircle, Plus, Smile } from 'lucide-react'
 import { Badge } from '../../components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card'
 import { Button } from '../../components/ui/button'
@@ -12,7 +12,7 @@ import { useUpcomingAppointments } from '../../services/appointments'
 import { useFollowUps } from '../../services/followups'
 import { useWellbeingTrend } from '../../services/users'
 import { useMatching } from '../../services/professionals'
-import { useCommunityGroups } from '../../services/community'
+import CallNotesPanel from '../../components/CallNotesPanel'
 
 export default function UserDashboard() {
   const { user } = useAuth()
@@ -21,7 +21,6 @@ export default function UserDashboard() {
   const followUps = useFollowUps()
   const trend = useWellbeingTrend()
   const matching = useMatching({ limit: 3 })
-  const groups = useCommunityGroups()
 
   const nextAppointment = upcoming.data?.data.appointments[0]
   const checkInsTotal = trend.data?.data.totalCheckIns ?? 0
@@ -31,7 +30,6 @@ export default function UserDashboard() {
     { label: t('app.quick.checkin'), desc: t('app.quick.checkinDesc'), to: '/app/check-in', icon: Smile },
     { label: t('app.quick.book'), desc: t('app.quick.bookDesc'), to: '/app/appointments', icon: CalendarDays },
     { label: t('app.quick.messages'), desc: t('app.quick.messagesDesc'), to: '/app/messages', icon: MessageCircle },
-    { label: t('app.quick.community'), desc: t('app.quick.communityDesc'), to: '/app/community', icon: UsersRound },
   ]
 
   return (
@@ -61,6 +59,8 @@ export default function UserDashboard() {
           </Link>
         ))}
       </div>
+
+      <CallNotesPanel href="/app/call-notes" />
 
       <div className="mt-6 grid gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
@@ -152,24 +152,6 @@ export default function UserDashboard() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0">
-              <CardTitle className="text-base">{t('app.community.title')}</CardTitle>
-              <Link to="/app/community" className="text-sm font-medium text-hub-primary hover:underline">{t('app.community.open')}</Link>
-            </CardHeader>
-            <CardContent>
-              {(groups.data?.data.groups ?? []).slice(0, 3).map((g) => (
-                <Link key={g.id} to={`/app/community/${g.id}`} className="flex items-center justify-between rounded-xl border border-slate-100 px-3 py-2.5 text-sm hover:border-hub-primary/40">
-                  <span className="font-medium text-hub-text">{g.name}</span>
-                  <span className="text-xs text-hub-muted">{t('common.members', { count: g.memberCount })}</span>
-                </Link>
-              ))}
-              <Link to="/app/resources" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-hub-primary hover:underline">
-                <FileText className="h-4 w-4" />
-                {t('app.resources.link')}
-              </Link>
-            </CardContent>
-          </Card>
 
           <Card>
             <CardContent className="pt-6">

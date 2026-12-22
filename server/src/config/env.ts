@@ -18,6 +18,21 @@ function bool(value: string | undefined, fallback: boolean): boolean {
 
 const sameSite = (process.env.COOKIE_SAME_SITE ??
   (isProduction ? 'none' : 'lax')) as 'lax' | 'strict' | 'none'
+const cookieSecure = bool(process.env.COOKIE_SECURE, isProduction)
+
+if (isProduction) {
+  const accessSecret = process.env.JWT_ACCESS_SECRET
+  const refreshSecret = process.env.JWT_REFRESH_SECRET
+  if (!accessSecret || accessSecret.trim().length < 32) {
+    throw new Error('JWT_ACCESS_SECRET must contain at least 32 characters in production.')
+  }
+  if (!refreshSecret || refreshSecret.trim().length < 32) {
+    throw new Error('JWT_REFRESH_SECRET must contain at least 32 characters in production.')
+  }
+  if (sameSite === 'none' && !cookieSecure) {
+    throw new Error('Secure cross-site refresh cookies require COOKIE_SECURE=true.')
+  }
+}
 
 export const env = {
   nodeEnv,
@@ -40,7 +55,7 @@ export const env = {
   // Cross-site cookie settings. When the frontend (Vercel) and API (Render) are
   // on different sites, refresh cookies must be SameSite=None and Secure.
   cookieSameSite: sameSite,
-  cookieSecure: bool(process.env.COOKIE_SECURE, isProduction),
+  cookieSecure,
   cookieDomain: process.env.COOKIE_DOMAIN,
   livekitUrl: process.env.LIVEKIT_URL,
   livekitApiKey: process.env.LIVEKIT_API_KEY,

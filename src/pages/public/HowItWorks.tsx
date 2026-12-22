@@ -27,7 +27,7 @@ const SECTIONS = [
   {
     icon: HandHeart,
     title: '5. Continued support',
-    body: 'After sessions, your professional can set gentle follow-ups, and you keep access to community, resources and self check-ins.',
+    body: 'After sessions, your professional can set gentle follow-ups, and you keep access to resources and self check-ins.',
   },
   {
     icon: BookOpen,
@@ -70,11 +70,11 @@ export default function HowItWorks() {
           <ul className="mt-3 space-y-2 text-sm text-hub-muted">
             <li>Every professional is identity-checked and verified before joining.</li>
             <li>All conversations are private and never sold or shared.</li>
-            <li>Community spaces are moderated, and reports are reviewed by humans.</li>
+            <li>Private conversations and safeguarding cases are reviewed only by authorised staff.</li>
             <li>Safeguarding concerns are reviewed with care, never punitively.</li>
           </ul>
           <Link to="/safety" className="mt-4 inline-block text-sm font-medium text-hub-primary hover:underline">
-            Read our community safety guide →
+            Read our platform safety guide →
           </Link>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft">

@@ -28,15 +28,15 @@ const Onboarding = lazy(() => import('../pages/onboarding/Onboarding'))
 const NotFound = lazy(() => import('../pages/NotFound'))
 
 const UserDashboard = lazy(() => import('../pages/user/UserDashboard'))
+const Marketplace = lazy(() => import('../pages/user/Marketplace'))
 const CheckIn = lazy(() => import('../pages/user/CheckIn'))
 const Appointments = lazy(() => import('../pages/user/Appointments'))
 const CallRoom = lazy(() => import('../pages/CallRoom'))
 const Messages = lazy(() => import('../pages/user/Messages'))
-const Community = lazy(() => import('../pages/user/Community'))
-const CommunityGroup = lazy(() => import('../pages/user/CommunityGroup'))
 const UserResources = lazy(() => import('../pages/user/UserResources'))
 const Notifications = lazy(() => import('../pages/user/Notifications'))
 const ProfileSettings = lazy(() => import('../pages/user/ProfileSettings'))
+const CallNotes = lazy(() => import('../pages/shared/CallNotes'))
 
 const ProDashboard = lazy(() => import('../pages/professional/ProDashboard'))
 const ProProfile = lazy(() => import('../pages/professional/ProProfile'))
@@ -47,11 +47,11 @@ const ProClientDetail = lazy(() => import('../pages/professional/ProClientDetail
 const ProFollowUps = lazy(() => import('../pages/professional/ProFollowUps'))
 
 const AdminDashboard = lazy(() => import('../pages/admin/AdminDashboard'))
+const AdminSeminars = lazy(() => import('../pages/admin/AdminSeminars'))
 const AdminUsers = lazy(() => import('../pages/admin/AdminUsers'))
 const AdminProfessionals = lazy(() => import('../pages/admin/AdminProfessionals'))
 const AdminSafeguarding = lazy(() => import('../pages/admin/AdminSafeguarding'))
 const AdminResources = lazy(() => import('../pages/admin/AdminResources'))
-const AdminCommunity = lazy(() => import('../pages/admin/AdminCommunity'))
 const AdminAuditLogs = lazy(() => import('../pages/admin/AdminAuditLogs'))
 
 export const router = createBrowserRouter([
@@ -61,6 +61,8 @@ export const router = createBrowserRouter([
       { path: '/', element: <LandingRoute><Home /></LandingRoute> },
       { path: '/how-it-works', element: <HowItWorks /> },
       { path: '/professionals', element: <Professionals /> },
+      { path: '/psychological-support', element: <Professionals service="psychology" /> },
+      { path: '/business-counselling', element: <Professionals service="business" /> },
       { path: '/professionals/:id', element: <ProfessionalDetail /> },
       { path: '/resources', element: <Resources /> },
       { path: '/resources/:slug', element: <ResourceDetail /> },
@@ -101,16 +103,21 @@ export const router = createBrowserRouter([
                 element: <AppLayout />,
                 children: [
                   { path: '/app', element: <UserDashboard /> },
+                  { path: '/app/psychology', element: <Marketplace /> },
+                  { path: '/app/psycholiteracy', element: <Marketplace /> },
+                  { path: '/app/business', element: <Marketplace /> },
+                  { path: '/app/seminars', element: <Marketplace /> },
+                  { path: '/app/books', element: <Marketplace /> },
+                  { path: '/app/payments', element: <Marketplace /> },
                   { path: '/app/check-in', element: <CheckIn /> },
                   { path: '/app/appointments', element: <Appointments /> },
                   { path: '/app/call/:appointmentId', element: <CallRoom /> },
                   { path: '/app/messages', element: <Messages /> },
                   { path: '/app/messages/:conversationId', element: <Messages /> },
-                  { path: '/app/community', element: <Community /> },
-                  { path: '/app/community/:groupId', element: <CommunityGroup /> },
                   { path: '/app/resources', element: <UserResources /> },
                   { path: '/app/notifications', element: <Notifications /> },
                   { path: '/app/profile', element: <ProfileSettings /> },
+                  { path: '/app/call-notes', element: <CallNotes /> },
                   { path: '/appointments', element: <Navigate to="/app/appointments" replace /> },
                   { path: '/app/sessions', element: <Navigate to="/app/appointments" replace /> },
                   { path: '/dashboard', element: <DashboardRedirect /> },
@@ -136,6 +143,7 @@ export const router = createBrowserRouter([
                   { path: '/professional/messages/:conversationId', element: <Messages /> },
                   { path: '/professional/follow-ups', element: <ProFollowUps /> },
                   { path: '/professional/notifications', element: <Notifications /> },
+                  { path: '/professional/call-notes', element: <CallNotes /> },
                   { path: '/clients', element: <Navigate to="/professional/clients" replace /> },
                   { path: '/professional/sessions', element: <Navigate to="/professional/appointments" replace /> },
                   { path: '*', element: <DashboardRedirect /> },
@@ -155,13 +163,13 @@ export const router = createBrowserRouter([
                   { path: '/admin', element: <AdminDashboard /> },
                   { path: '/admin/professionals', element: <AdminProfessionals /> },
                   { path: '/admin/safeguarding', element: <AdminSafeguarding /> },
-                  { path: '/admin/community', element: <AdminCommunity /> },
                   { path: '/admin/notifications', element: <Notifications /> },
                 ],
               },
               {
                 element: <RoleRoute roles={['ADMIN', 'SUPER_ADMIN']} />,
                 children: [
+                  { path: '/admin/seminars', element: <AdminSeminars /> },
                   { path: '/admin/users', element: <AdminUsers /> },
                   { path: '/admin/resources', element: <AdminResources /> },
                   { path: '/admin/audit-logs', element: <AdminAuditLogs /> },

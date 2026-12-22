@@ -7,8 +7,6 @@ import { requireAuth, requireRole, type AuthedRequest as AReq } from '../middlew
 import User from '../models/User'
 import Professional from '../models/Professional'
 import Appointment from '../models/Appointment'
-import CommunityPost from '../models/CommunityPost'
-import CommunityGroup from '../models/CommunityGroup'
 import Resource from '../models/Resource'
 import SafeguardingCase from '../models/SafeguardingCase'
 import AuditLog from '../models/AuditLog'
@@ -20,7 +18,7 @@ router.use(requireRole('ADMIN', 'SUPER_ADMIN', 'MODERATOR', 'SUPERVISOR'))
 
 // The most sensitive administrative actions are reserved for real
 // administrators. Moderators and supervisors keep verification review,
-// community moderation and safeguarding work.
+// safeguarding work.
 const requireAdminOnly = requireRole('ADMIN', 'SUPER_ADMIN')
 
 router.get(
@@ -29,7 +27,7 @@ router.get(
     const now = new Date()
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
 
-    const [totalUsers, activeUsers, verifiedProfessionals, pendingProfessionals, appointmentsTotal, sessionsCompleted, reportedPosts, safeguardingOpen, resourcesPublished, communityGroups] =
+    const [totalUsers, activeUsers, verifiedProfessionals, pendingProfessionals, appointmentsTotal, sessionsCompleted, safeguardingOpen, resourcesPublished] =
       await Promise.all([
         User.countDocuments(),
         User.countDocuments({ lastLoginAt: { $gte: startOfMonth } }),
@@ -37,10 +35,8 @@ router.get(
         Professional.countDocuments({ 'verification.status': { $in: ['Submitted', 'Under Review'] } }),
         Appointment.countDocuments(),
         Appointment.countDocuments({ status: 'completed' }),
-        CommunityPost.countDocuments({ reported: true, hidden: false }),
         SafeguardingCase.countDocuments({ status: { $in: ['New', 'Under Review', 'Escalated'] } }),
         Resource.countDocuments({ published: true }),
-        CommunityGroup.countDocuments({ active: true }),
       ])
 
     // Growth series (last 12 buckets to keep seed fast)
@@ -91,10 +87,8 @@ router.get(
           pendingProfessionals,
           appointmentsTotal,
           sessionsCompleted,
-          reportedPosts,
           safeguardingOpen,
           resourcesPublished,
-          communityGroups,
         },
         series: {
           userGrowth: userGrowth.map((r) => ({ month: r._id as string, count: r.count as number })),
@@ -313,7 +307,8 @@ router.patch(
     Object.assign(resource, body)
     if (body.published !== undefined) {
       resource.published = body.published
-      resource.publishedAt = body.published ? (resource.publishedAt ?? new Date()) : null
+      const mutableResource = resource as unknown as { publishedAt: Date | null }
+      mutableResource.publishedAt = body.published ? (mutableResource.publishedAt ?? new Date()) : null
     }
     await resource.save()
     await AuditLog.create({ actor: String(req.userId), action: 'admin.resource.update', resource: 'Resource', resourceId: req.params.id })
@@ -328,36 +323,6 @@ router.delete(
     await Resource.deleteOne({ _id: req.params.id })
     await AuditLog.create({ actor: String(req.userId), action: 'admin.resource.delete', resource: 'Resource', resourceId: req.params.id })
     res.json(ok({ id: req.params.id }, 'Resource deleted.'))
-  }),
-)
-
-router.get(
-  '/community/reports',
-  asyncHandler(async (_req: AReq, res) => {
-    const posts = await CommunityPost.find({ reported: true, hidden: false }).sort({ updatedAt: -1 }).limit(100).lean()
-    const groups = await CommunityGroup.find().lean()
-    const groupMap = new Map(groups.map((g) => [String(g._id), g.name]))
-    res.json(ok({ reports: posts.map((p) => ({ id: String(p._id), groupName: groupMap.get(String(p.group)) ?? 'Unknown', authorName: p.authorName, body: p.body.slice(0, 160), reason: p.reportReason, createdAt: p.createdAt })) }))
-  }),
-)
-
-router.patch(
-  '/community/posts/:id/moderate',
-  asyncHandler(async (req: AReq, res) => {
-    const body = z.object({ hidden: z.boolean().optional(), resolve: z.boolean().optional() }).parse(req.body)
-    const post = await CommunityPost.findById(req.params.id)
-    if (!post) throw ApiError.notFound('Post not found.')
-    if (body.hidden !== undefined) {
-      post.hidden = body.hidden
-      post.moderated = true
-    }
-    if (body.resolve) {
-      post.reported = false
-      post.reportReason = ''
-    }
-    await post.save()
-    await AuditLog.create({ actor: String(req.userId), action: 'admin.community.moderate', resource: 'CommunityPost', resourceId: req.params.id })
-    res.json(ok({ id: req.params.id, hidden: post.hidden, reported: post.reported }, 'Post moderation updated.'))
   }),
 )
 

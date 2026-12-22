@@ -30,6 +30,7 @@ export function useUpcomingAppointments() {
 
 export interface CreateAppointmentInput {
   professionalId: string
+  paymentId: string
   date: string
   durationMin?: number
   type?: SessionType

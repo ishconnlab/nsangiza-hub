@@ -14,6 +14,10 @@ function publicProfessional(p: LeanProfessional) {
   return {
     id: String(p._id),
     name: p.name,
+    type: p.type ?? 'psychology',
+    category: p.category ?? '',
+    center: p.center ?? p.location ?? '',
+    contact: p.contact ?? '',
     providerType: p.providerType,
     title: p.title,
     about: p.about,
@@ -64,6 +68,8 @@ router.get(
       gender,
       sessionType,
       verified,
+      type,
+      category,
     } = req.query as Record<string, string>
 
     const filter: FilterQuery<ProfessionalSchema> = {
@@ -82,6 +88,9 @@ router.get(
     if (language) filter.languages = { $in: [language] }
     if (city) filter.city = city
     if (providerType) filter.providerType = providerType
+    if (type === 'business') filter.type = 'business'
+    else if (type === 'psychology') filter.type = { $ne: 'business' }
+    if (category) filter.category = category
     if (sessionType) filter.sessionTypes = { $in: [sessionType] }
     if (gender && gender !== 'No preference') {
       filter.supportAreas = { $in: [gender.startsWith('Female') ? 'Women & wellbeing' : 'Men & wellbeing'] }

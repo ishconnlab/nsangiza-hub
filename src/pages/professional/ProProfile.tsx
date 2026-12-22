@@ -16,7 +16,8 @@ import { CITIES, LANGUAGES, SUPPORT_CATEGORIES } from '../../lib/constants'
 import type { ProfessionalDocument, SessionType } from '../../types'
 
 const SESSION_TYPES: SessionType[] = ['Secure chat', 'Audio call', 'Video call', 'In-person']
-const PROVIDER_TYPES = ['Psychologist', 'Counsellor', 'Social worker', 'Peer supporter', 'Clinical psychologist', 'Psychiatric nurse']
+const PROVIDER_TYPES = ['Psychologist', 'Counsellor', 'Social worker', 'Peer supporter', 'Clinical psychologist', 'Psychiatric nurse', 'Business Expert']
+const BUSINESS_CATEGORIES = ['Marketing', 'Start-up', 'Counselling']
 
 export default function ProProfile() {
   const { data, isLoading } = useProfessionalProfile()
@@ -29,6 +30,10 @@ export default function ProProfile() {
 
   const [name, setName] = useState('')
   const [providerType, setProviderType] = useState('')
+  const [type, setType] = useState<'psychology' | 'business'>('psychology')
+  const [category, setCategory] = useState('')
+  const [center, setCenter] = useState('')
+  const [contact, setContact] = useState('')
   const [title, setTitle] = useState('')
   const [about, setAbout] = useState('')
   const [city, setCity] = useState('')
@@ -49,6 +54,10 @@ export default function ProProfile() {
     const p = data.data.professional
     setName(p.name ?? '')
     setProviderType(p.providerType ?? '')
+    setType(p.type ?? 'psychology')
+    setCategory(p.category ?? '')
+    setCenter(p.center ?? '')
+    setContact(p.contact ?? '')
     setTitle(p.title ?? '')
     setAbout(p.about ?? '')
     setCity(p.city ?? '')
@@ -74,6 +83,10 @@ export default function ProProfile() {
       await update.mutateAsync({
         name,
         providerType,
+        type,
+        category,
+        center,
+        contact,
         title,
         about,
         city,
@@ -181,6 +194,16 @@ export default function ProProfile() {
           <CardContent className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
+                <Label>Professional section</Label>
+                <Select value={type} onValueChange={(value) => setType(value as typeof type)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="psychology">Psychology</SelectItem>
+                    <SelectItem value="business">Business</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
                 <Label htmlFor="pr-name">Full name</Label>
                 <Input id="pr-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Dr. Marie Claire Uwase" />
               </div>
@@ -207,6 +230,25 @@ export default function ProProfile() {
               <Label htmlFor="pr-loc">Practice location (for in-person sessions)</Label>
               <Input id="pr-loc" value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Kacyiru, Kigali" />
             </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="pr-center">Center / work location</Label>
+                <Input id="pr-center" value={center} onChange={(e) => setCenter(e.target.value)} placeholder="Center name and location" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="pr-contact">Professional contact</Label>
+                <Input id="pr-contact" value={contact} onChange={(e) => setContact(e.target.value)} placeholder="Work phone or email" />
+              </div>
+            </div>
+            {type === 'business' ? (
+              <div className="space-y-1.5">
+                <Label>Business expert category</Label>
+                <Select value={category} onValueChange={setCategory}>
+                  <SelectTrigger><SelectValue placeholder="Choose a category" /></SelectTrigger>
+                  <SelectContent>{BUSINESS_CATEGORIES.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+            ) : null}
             <div className="space-y-1.5">
               <Label htmlFor="pr-about">About you</Label>
               <Textarea id="pr-about" value={about} onChange={(e) => setAbout(e.target.value)} maxLength={2000} rows={4} placeholder="How you help, your approach and what clients can expect…" />
@@ -257,7 +299,7 @@ export default function ProProfile() {
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="pr-price">Fee per session (RWF)</Label>
-                  <Input id="pr-price" type="number" min={0} value={pricePerSession} onChange={(e) => setPricePerSession(e.target.value)} placeholder="e.g. 10000" />
+                  <Input id="pr-price" type="number" min={1} value={pricePerSession} onChange={(e) => setPricePerSession(e.target.value)} placeholder="e.g. 10000" />
                 </div>
               </div>
             </CardContent>

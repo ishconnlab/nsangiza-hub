@@ -8,6 +8,7 @@ import { Progress } from '../../components/ui/progress'
 import { formatDate, formatTime } from '../../lib/format'
 import { useProfessionalDashboard } from '../../services/professional'
 import { useUpcomingAppointments } from '../../services/appointments'
+import CallNotesPanel from '../../components/CallNotesPanel'
 
 export default function ProDashboard() {
   const { data, isLoading } = useProfessionalDashboard()
@@ -41,6 +42,8 @@ export default function ProDashboard() {
           <StatCard label="Completed" value={stats.completedSessions} hint="all-time sessions" icon={<CheckCircle2 className="h-4 w-4 text-hub-secondary" />} />
         </div>
       ) : null}
+
+      <CallNotesPanel href="/professional/call-notes" />
 
       <div className="mt-6 grid gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
